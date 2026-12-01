@@ -34,6 +34,23 @@
  .log-titulo { margin: 18px 0 6px; font-size: 12px; font-weight: bold; letter-spacing: 1px; color: #777; }
  .log-titulo span { font-weight: normal; letter-spacing: 0; margin-left: 8px; }
  .andamento { background: #000; color: #FFD100; padding: 12px 14px; border-radius: 8px; margin: 0; font: 13px Consolas, monospace; white-space: pre-wrap; min-height: 300px; max-height: 55vh; overflow: auto; }
+ .resumo { background: #000; color: #fff; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 13px; }
+ .resumo b { color: #FFD100; font-size: 18px; }
+ .resumo .barra { flex: 1; min-width: 200px; height: 10px; }
+ .barra { background: #e6e6e6; border-radius: 5px; overflow: hidden; height: 6px; margin-top: 5px; }
+ .resumo .barra { background: #333; }
+ .barra i { display: block; height: 100%; background: #FFD100; transition: width .6s; }
+ .etapa { min-width: 230px; }
+ .etapa .txt { font-size: 12px; }
+ .etapa.rodando .txt { font-weight: bold; }
+ .etapa.rodando .barra i { background: linear-gradient(90deg, #FFD100, #ffb800, #FFD100); background-size: 200% 100%; animation: corre 1.2s linear infinite; }
+ .etapa.feito .txt { color: #1e7b34; font-weight: bold; }
+ .etapa.feito .barra i { background: #2fa84f; }
+ .etapa.pulou .txt { color: #b45309; font-weight: bold; }
+ .etapa.pulou .barra i { background: #f59e0b; }
+ .etapa.espera .txt { color: #999; }
+ tr.atual td { background: #fffbe6; }
+ @keyframes corre { to { background-position: -200% 0; } }
  .login { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; max-width: 360px; }
  .login label { display: block; margin: 10px 0 3px; color: #555; font-size: 12px; }
  .login input { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
@@ -109,6 +126,37 @@ function pendentes(emp, linhas){
   return [...m.values()];
 }
 
+// andamento de cada venda, lido do log do robo
+const limpa = v => String(v ?? "").replace(/\s/g, "");
+const PASSOS = [[/^conferindo se já existe/, 5, "Conferindo se já tem nota"], [/^abrindo a devolução/, 15, "Abrindo a devolução"],
+  [/^abrindo a NF de origem/, 15, "Abrindo a NF de origem"], [/^mais ações/, 25, "Devolvendo os produtos"],
+  [/^salvando a devolução/, 40, "Salvando a devolução"], [/^devolução salva/, 50, "Devolução salva"],
+  [/^destino|^estoque/, 60, "Estoque conferido"], [/^gerando a nota/, 70, "Gerando a nota"], [/^NF \d+ gerada/, 80, "Nota gerada"],
+  [/^emitindo na Sefaz/, 85, "Emitindo na Sefaz"], [/^\+/, 90, "Entrada no Geral da DUTECH"], [/^gravando no hub|^hub:/, 95, "Gravando no hub"],
+  [/olist derrubou o login/, 20, "Entrando de novo na Olist"]];
+function lerLog(log){
+  const vendas = new Map(); let cur = null, total = 0, fim = false;
+  for (const linha of log.split("\n")) {
+    const t = linha.trim(), v = t.match(/^Venda (\S+) \(NF origem ([^,]*), [^,]*, (.*)\):$/), n = t.match(/^(?:TESTE: )?(\d+) venda\(s\) sem NF/);
+    if (n) total = Number(n[1]);
+    else if (v) vendas.set(limpa(v[1]), cur = {pct: 2, txt: "Começando", cls: "rodando", nf_origem: v[2], status: v[3]});
+    else if (t.startsWith("Fim:")) fim = true;
+    else if (cur && linha.startsWith("   ")) {
+      const nf = (t.match(/\d+/) || [""])[0];
+      if (t.startsWith("OK:")) Object.assign(cur, {pct: 100, cls: "feito", txt: `Concluído · NF ${nf}`});
+      else if (t.startsWith("já existia a NF")) Object.assign(cur, {pct: 100, cls: "feito", txt: `Concluído · NF ${nf} (já existia)`});
+      else if (t.startsWith("PULEI")) Object.assign(cur, {pct: 100, cls: "pulou", txt: "Pulou: " + t.replace(/^PULEI:\s*/, "")});
+      else if (t.startsWith("TESTE")) Object.assign(cur, {pct: 100, cls: "feito", txt: t});
+      else { const p = PASSOS.find(([re]) => re.test(t)); if (p) Object.assign(cur, {pct: p[1], txt: p[2]}); }
+    }
+  }
+  return {vendas, total: total || vendas.size, fim};
+}
+const minutos = ms => { const m = Math.round(ms / 60000); return m < 1 ? "menos de 1 min" : m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`; };
+function celula(e){
+  return `<div class="etapa ${e.cls}"><div class="txt">${esc(e.txt)}</div><div class="barra"><i style="width:${e.pct}%"></i></div></div>`;
+}
+
 async function carregar(){
   clearTimeout(timer);
   if (!(localStorage.usuario && localStorage.senha)) return telaLogin();
@@ -121,11 +169,37 @@ async function carregar(){
   // log: o da ultima execucao (de verdade ou teste)
   const ult = Number((rv.situacao || {}).pedido_em || 0) >= Number((rt.situacao || {}).pedido_em || 0) ? [rv, "de verdade"] : [rt, "teste"];
   const s = (rodando ? (vivo(rv) ? rv : rt) : ult[0]).situacao || {};
+  const L = lerLog(s.log || ""), agora = Date.now();
+  const mostrar = L.vendas.size && (rodando || agora - Number(s.fim || 0) < 12 * 3600e3);
+  const linhas = [...p];
+  if (mostrar) {
+    const tem = new Set(p.map(x => limpa(x.venda)));
+    for (const [venda, e] of L.vendas) if (!tem.has(venda)) {
+      const achou = [["DUTECH", d.linhas], ["LUMIA", l.linhas]].map(([emp, ls]) => [emp, (ls || []).filter(r => limpa(r.num_venda) === venda)]).find(([, ls]) => ls.length);
+      linhas.push({empresa: achou ? achou[0] : "", venda, cliente: achou ? achou[1][0].cliente : "", nf_origem: e.nf_origem, status: e.status, produtos: achou ? achou[1].map(r => r.sku) : []});
+    }
+    const ordem = [...L.vendas.keys()];
+    linhas.sort((a, b) => { const i = ordem.indexOf(limpa(a.venda)), j = ordem.indexOf(limpa(b.venda)); return (i < 0 ? 1e9 : i) - (j < 0 ? 1e9 : j); });
+  }
+  let resumo = "";
+  if (mostrar) {
+    if (!rodando) for (const e of L.vendas.values()) if (e.cls === "rodando") Object.assign(e, {cls: "pulou", pct: 100, txt: "Parou: o robô terminou com erro (ver log)"});
+    const es = [...L.vendas.values()], feitas = es.filter(e => e.cls === "feito").length, puladas = es.filter(e => e.cls === "pulou").length;
+    const atual = es.find(e => e.cls === "rodando"), frac = atual ? atual.pct / 100 : 0, prontas = feitas + puladas;
+    const gasto = (rodando ? agora : Number(s.fim || agora)) - Number(s.inicio || agora);    const pct = L.total ? Math.round(100 * (rodando ? prontas + frac : prontas) / L.total) : 0;
+    const falta = rodando && prontas + frac > 0.2 ? gasto / (prontas + frac) * (L.total - prontas - frac) : 0;
+    resumo = rodando
+      ? `<div class="resumo"><span><b>${prontas}/${L.total}</b> prontas</span><div class="barra"><i style="width:${pct}%"></i></div>
+         <span>${atual ? esc(atual.txt) : "Entrando na Olist"}</span><span>rodando há ${minutos(gasto)}</span><span><b>${falta ? "falta ~" + minutos(falta) : "calculando..."}</b></span></div>`
+      : `<div class="resumo"><b>Concluído</b><span>${feitas} nota(s) emitida(s)${puladas ? ` · ${puladas} pulada(s)` : ""}</span><span>levou ${minutos(gasto)}</span><span>${hora(s.fim)}</span></div>`;
+  }
+  const etapa = x => { const e = L.vendas.get(limpa(x.venda)); return mostrar && e ? e : rodando ? {pct: 0, cls: "espera", txt: "Aguardando"} : {pct: 0, cls: "espera", txt: "—"}; };
   tela.innerHTML = `<div class="topo"><h1>NF de devolução</h1><small>${p.length} venda(s) sem nota</small>
       <div class="botoes"><button ${!p.length || rodando ? "disabled" : ""} onclick="pedir('${ROBO}')">${rodando ? "GERANDO..." : "GERAR NOTAS DE DEVOLUÇÃO"}</button></div></div>
-    <div class="caixa">${p.length ? `<table><tr><th>Empresa</th><th>Venda</th><th>Cliente</th><th>NF de origem</th><th>Status</th><th>Produtos</th></tr>
-      ${p.map(x => `<tr><td><span class="selo">${esc(x.empresa)}</span></td><td>${esc(x.venda)}</td><td>${esc(x.cliente)}</td>
-        <td>${esc(x.nf_origem)}</td><td>${esc(x.status || "")}</td><td>${esc(x.produtos.join(", "))}</td></tr>`).join("")}</table>`
+    ${resumo}
+    <div class="caixa">${linhas.length ? `<table><tr><th>Empresa</th><th>Venda</th><th>Cliente</th><th>NF de origem</th><th>Status</th><th>Produtos</th><th>Andamento</th></tr>
+      ${linhas.map(x => { const e = etapa(x); return `<tr class="${e.cls === "rodando" && rodando ? "atual" : ""}"><td>${x.empresa ? `<span class="selo">${esc(x.empresa)}</span>` : ""}</td><td>${esc(x.venda)}</td><td>${esc(x.cliente)}</td>
+        <td>${esc(x.nf_origem)}</td><td>${esc(x.status || "")}</td><td>${esc(x.produtos.join(", "))}</td><td>${celula(e)}</td></tr>`; }).join("")}</table>`
       : `<div class="vazio">Nenhuma devolução com NF em branco.</div>`}</div>
     <div class="log-titulo">LOG</div>
     <pre class="andamento" id="andamento">${esc(s.log || "Aguardando...")}</pre>`;
