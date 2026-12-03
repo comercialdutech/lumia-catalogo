@@ -60,7 +60,7 @@ function mascaraFone(v){
   return `(${n.slice(0,2)}) ${n[2]} ${n.slice(3,7)}-${n.slice(7)}`;
 }
 const tela = $("tela");
-let contato = null, extra = {};
+let contato = null, extra = {}, cepAchado = {};
 
 function telaLogin(aviso){
   tela.innerHTML = `<div class="cx">
@@ -141,6 +141,8 @@ function telaForm(){
     $("end").textContent = "buscando endereço...";
     const d = await (await fetch(`https://viacep.com.br/ws/${c}/json/`)).json();
     if(d.erro){ $("end").textContent = "CEP não encontrado"; return; }
+    // vai junto no gravar: reserva do worker quando a consulta de CEP dele falha
+    cepAchado = {cep: c, cidade: d.localidade || "", uf: d.uf || ""};
     // cidade pequena tem UM CEP para a cidade inteira: o ViaCEP devolve rua e bairro vazios.
     // Nesse caso nao apago o que o vendedor ja digitou — so preencho o que o CEP sabe.
     if(d.logradouro) $("endereco").value = d.logradouro;
@@ -157,6 +159,12 @@ async function gravar(){
                  endereco: $("endereco").value, bairro: $("bairro").value,
                  complemento: $("compl").value, email: $("email").value};
   tela.innerHTML = `<div class="cx">cadastrando...</div>`;
+  const cepDig = corpo.cep.replace(/\D/g,"");
+  if(cepDig.length === 8 && cepAchado.cep !== cepDig){       // CEP veio preenchido e ninguem saiu do campo
+    try { const d = await (await fetch(`https://viacep.com.br/ws/${cepDig}/json/`)).json();
+          if(!d.erro) cepAchado = {cep: cepDig, cidade: d.localidade || "", uf: d.uf || ""}; } catch {}
+  }
+  if(cepAchado.cep === cepDig){ corpo.cidade = cepAchado.cidade; corpo.uf = cepAchado.uf; }
   // sem o try a tela ficava presa em "cadastrando..." quando a rede caia ou vinha pagina de erro
   let j;
   try {
