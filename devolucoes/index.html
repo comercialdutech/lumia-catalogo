@@ -23,6 +23,7 @@
  .copiar { background: none; border: none; padding: 2px 4px; cursor: pointer; color: #555; vertical-align: middle; margin: 0; }
  .copiar:hover { background: none; color: #000; }
  .ver-ml { background: #ffe600; color: #333; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+ .ver-ml.tk { background: #000; color: #fff; } .alerta { margin-left: 8px; }
  .grade { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; align-items: start; margin-bottom: 16px; }
  .caixa { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; }
  .caixa + .caixa { margin-top: 16px; }
@@ -199,16 +200,16 @@ function desenhaListas(){
     const l = listas[k].slice().reverse().filter(r => (!filtro || r.status === filtro) && (!plat || r.plataforma === plat));
     return `<div class="caixa lista"><div class="lista-topo"><h3>Lista de RMAs – ${k.toUpperCase()}</h3><small>${l.length} item(ns)</small></div>
     <div class="rolagem"><table><tr><th>RMA</th><th>Status</th><th></th><th>Pedido</th><th>Plataforma</th><th>Cliente</th><th>SKU / Produto</th>
-      <th>Valor venda</th><th>Custo dev.</th><th>Status ML</th></tr>
+      <th>Valor venda</th><th>Custo dev.</th><th>Motivo</th></tr>
     ${l.map(r => { const v = limpa(r.num_venda), ml = r.plataforma === "Mercado Livre", analise = r.status === "Em análise" && ml;
       return `<tr><td><span class="rma">${esc(r.rma)}</span></td>
       <td><span class="selo ${String(r.status || "").toLowerCase().replace(/\s/g, "-").replace("á", "a")}">${esc(r.status || "-")}</span></td>
-      <td>${ml ? `<a class="ver-ml" target="_blank" rel="noopener" href="https://vendedores.mercadolivre.com.br/vendas/${esc(v)}/detalhe">Ver no ML</a>` : ""}</td>
+      <td>${ml ? `<a class="ver-ml" target="_blank" rel="noopener" href="https://vendedores.mercadolivre.com.br/vendas/${esc(v)}/detalhe">Ver no ML</a>` : r.plataforma === "TikTok" ? `<a class="ver-ml tk" target="_blank" rel="noopener" href="https://seller-br.tiktok.com/order/detail?order_no=${esc(v)}&shop_region=BR">Ver no TK</a>` : ""}</td>
       <td><a class="venda" onclick="editar('${k}', ${r.n})">${esc(v)}</a><button class="copiar" title="Copiar" onclick="copiar(this, '${esc(v)}')">${COPIA}</button></td>
       <td><span class="ponto ${r.plataforma === "Shopee" ? "shopee" : ""}"></span>${esc(r.plataforma)}</td>
       <td>${esc(r.cliente)}</td><td>${esc(r.sku)}<br><small class="cinza">${esc(r.produto || "")}</small></td>
       <td class="num">${reais(r.valor_venda)}</td><td class="num">${reais(r.custo_devolucao)}</td>
-      <td class="status-ml" ${analise ? `data-venda="${esc(v)}">...` : ">"}</td></tr>`; }).join("")}
+      <td class="status-ml" ${analise ? `data-venda="${esc(v)}"` : ""}>${esc(r.motivo || "")}</td></tr>`; }).join("")}
     </table></div></div>`; }).join("");
   oito();
   statusML();
@@ -223,7 +224,10 @@ async function statusML(){
   for (const td of document.querySelectorAll("td[data-venda]")) {     // um por vez, so os "Em analise"
     const m = await api(`/meli/logistica/ml-venda?numero=${td.dataset.venda}`);
     if (!td.isConnected) return;
-    td.textContent = m && m.ml ? m.ml.situacao : "não consegui consultar";
+    const s = document.createElement("span");
+    s.className = "selo alerta em-analise";
+    s.textContent = m && m.ml ? m.ml.situacao : "não consegui consultar";
+    td.append(s);
   }
 }
 function copiar(b, t){ navigator.clipboard.writeText(t); b.style.color = "green"; setTimeout(() => b.style.color = "", 1000); }
