@@ -207,7 +207,14 @@ function desenhaListas(){
       <td class="num">${reais(r.valor_venda)}</td><td class="num">${reais(r.custo_devolucao)}</td>
       <td class="status-ml" ${analise ? `data-venda="${esc(v)}">...` : ">"}</td></tr>`; }).join("")}
     </table></div></div>`; }).join("");
+  oito();
   statusML();
+}
+function oito() {
+  document.querySelectorAll(".rolagem").forEach(r => {
+    const t = [...r.querySelectorAll("tr")].filter(x => x.offsetParent);
+    r.style.maxHeight = t.length > 9 ? t[9].offsetTop - t[0].offsetTop + "px" : "";
+  });
 }
 async function statusML(){
   for (const td of document.querySelectorAll("td[data-venda]")) {     // um por vez, so os "Em analise"
