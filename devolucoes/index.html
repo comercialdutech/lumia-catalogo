@@ -255,7 +255,7 @@ async function buscar(){
       <label>Resolução<select id="f_resolucao">${opts(OP.resolucoes, f.resolucao, "(ainda não)")}</select></label>
       <label>Custo da devolução (R$)<input id="f_custo_devolucao" value="${esc(String(f.custo_devolucao ?? 0).replace(".", ","))}"></label>
       <label>NF de devolução<input id="f_nf_devolucao" value="${esc(f.nf_devolucao || "")}" placeholder="vazio se ainda não tem"></label>
-      <label>Data da conclusão<input type="date" id="f_data_conclusao" value="${esc(f.data_conclusao || (ml && ml.data_conclusao) || "")}"></label>
+      <label>Data da conclusão<span style="display:flex;gap:6px"><input type="date" id="f_data_conclusao" style="flex:1" value="${esc(f.data_conclusao || (ml && ml.data_conclusao) || "")}"><button type="button" onclick="this.previousElementSibling.value=new Date().toLocaleDateString('sv')">Hoje</button></span></label>
     </div>
     <button onclick="lancar()">${L.length ? "Atualizar na planilha" : "Lançar na planilha"}</button></div></div>`;
   montar();
