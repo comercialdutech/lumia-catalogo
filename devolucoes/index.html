@@ -42,8 +42,10 @@
  .lista table { white-space: nowrap; table-layout: fixed; }
  .lista td { overflow: hidden; text-overflow: ellipsis; }
  .lista td:nth-child(4) a { display: inline-block; min-width: 18ch; }
+ .lista td:nth-child(4) .copiar { width: calc(100% - 18ch); padding: 2px 0; text-align: center; }
+ .lista td:nth-child(4), .lista th:nth-child(4) { padding-right: 0; } .lista td:nth-child(5), .lista th:nth-child(5) { padding-left: 0; }
  .lista th:nth-child(1) { width: 90px; } .lista th:nth-child(2) { width: 105px; } .lista th:nth-child(3) { width: 95px; }
- .lista th:nth-child(4) { width: 210px; } .lista th:nth-child(5) { width: 125px; } .lista th:nth-child(6) { width: 250px; }
+ .lista th:nth-child(4) { width: 175px; } .lista th:nth-child(5) { width: 125px; } .lista th:nth-child(6) { width: 250px; }
  .lista th:nth-child(7) { width: 290px; } .lista th:nth-child(8) { width: 105px; } .lista th:nth-child(9) { width: 95px; }
  .lista th { position: sticky; top: 0; text-transform: uppercase; font-size: 11px; color: #555; z-index: 1; }
  .lista td, .lista th { border-left: none; border-right: none; padding: 6px 8px; }
