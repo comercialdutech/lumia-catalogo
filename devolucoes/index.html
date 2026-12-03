@@ -19,7 +19,7 @@
  .topo { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
  .topo h1 { margin: 0; font-size: 22px; white-space: nowrap; }
  .topo .form { display: flex; gap: 8px; flex: 1; max-width: 720px; }
- .topo .form input { flex: 1; } #filtro { width: 180px; flex-shrink: 0; }
+ .topo .form input { flex: 1; } #filtro, #plat { width: 180px; flex-shrink: 0; }
  .copiar { background: none; border: none; padding: 2px 4px; cursor: pointer; color: #555; vertical-align: middle; margin: 0; }
  .copiar:hover { background: none; color: #000; }
  .ver-ml { background: #ffe600; color: #333; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -93,7 +93,7 @@
    main { padding: 14px 12px; }
    .grade, .campos, .ed .campos { grid-template-columns: 1fr; }
    .ed .largo { grid-column: auto; }
-   .topo .form { flex-wrap: wrap; } #filtro { width: 100%; }
+   .topo .form { flex-wrap: wrap; } #filtro, #plat { width: 100%; }
  }
 
 /* mesmo tamanho do painel do PC (localhost em 75% com o Chrome padrao em 90%) */
@@ -139,7 +139,7 @@ const GRUPOS = [
 const LARGO = ["cliente", "produto"];
 const NUMEROS = ["valor_venda", "custo_devolucao", "itens_problema"];
 const COPIA = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="14" rx="2"/><path d="M4 16V4a2 2 0 0 1 2-2h10"/></svg>`;
-let OP = null, aba = "iniciar", listas = {}, filtro = "", V = null;
+let OP = null, aba = "iniciar", listas = {}, filtro = "", plat = "", V = null;
 try { aba = sessionStorage.devAba === "planilha" ? "planilha" : "iniciar"; } catch {}
 
 function telaLogin(aviso){
@@ -181,17 +181,19 @@ async function telaIniciar(msg, erro){
   tela.innerHTML = `<div class="topo"><h1>Iniciar devolução</h1>
       <div class="form"><input id="venda" inputmode="numeric" placeholder="Nº da venda (Mercado Livre / Shopee)" onkeydown="if(event.key==='Enter')buscar()">
       <button onclick="buscar()">Buscar</button>
-      <select id="filtro" onchange="filtro=this.value;desenhaListas()"><option value="">Todos os status</option></select></div></div>
+      <select id="filtro" onchange="filtro=this.value;desenhaListas()"><option value="">Todos os status</option></select>
+      <select id="plat" onchange="plat=this.value;desenhaListas()"></select></div></div>
     ${msg ? `<div class="ok">${esc(msg)}</div>` : ""}${erro ? `<div class="erro">${esc(erro)}</div>` : ""}
     <div id="res"></div><div id="listas"><div class="caixa">carregando...</div></div>`;
   $("venda").focus();
   if (!await carregarListas()) return;
   $("filtro").innerHTML = opts(OP.status, filtro, "Todos os status");
+  $("plat").innerHTML = opts(["Mercado Livre", "Shopee", "TikTok"], plat, "Todos os marketplaces");
   desenhaListas();
 }
 function desenhaListas(){
   $("listas").innerHTML = ["dutech", "lumia"].map(k => {
-    const l = listas[k].slice().reverse().filter(r => !filtro || r.status === filtro);
+    const l = listas[k].slice().reverse().filter(r => (!filtro || r.status === filtro) && (!plat || r.plataforma === plat));
     return `<div class="caixa lista"><div class="lista-topo"><h3>Lista de RMAs – ${k.toUpperCase()}</h3><small>${l.length} item(ns)</small></div>
     <div class="rolagem"><table><tr><th>RMA</th><th>Status</th><th></th><th>Pedido</th><th>Plataforma</th><th>Cliente</th><th>SKU / Produto</th>
       <th>Valor venda</th><th>Custo dev.</th><th>Status ML</th></tr>
