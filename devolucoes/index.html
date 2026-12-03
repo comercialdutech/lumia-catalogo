@@ -23,7 +23,7 @@
  .copiar { background: none; border: none; padding: 2px 4px; cursor: pointer; color: #555; vertical-align: middle; margin: 0; }
  .copiar:hover { background: none; color: #000; }
  .ver-ml { background: #ffe600; color: #333; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
- .ver-ml.tk { background: #000; color: #fff; } .alerta { margin-left: 8px; }
+ .ver-ml.tk { background: #000; color: #fff; } .ver-ml.sh { background: #ee4d2d; color: #fff; } .alerta { margin-left: 8px; }
  .grade { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; align-items: start; margin-bottom: 16px; }
  .caixa { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; }
  .caixa + .caixa { margin-top: 16px; }
@@ -204,7 +204,7 @@ function desenhaListas(){
     ${l.map(r => { const v = limpa(r.num_venda), ml = r.plataforma === "Mercado Livre", analise = r.status === "Em análise" && ml;
       return `<tr><td><span class="rma">${esc(r.rma)}</span></td>
       <td><span class="selo ${String(r.status || "").toLowerCase().replace(/\s/g, "-").replace("á", "a")}">${esc(r.status || "-")}</span></td>
-      <td>${ml ? `<a class="ver-ml" target="_blank" rel="noopener" href="https://vendedores.mercadolivre.com.br/vendas/${esc(v)}/detalhe">Ver no ML</a>` : r.plataforma === "TikTok" ? `<a class="ver-ml tk" target="_blank" rel="noopener" href="https://seller-br.tiktok.com/order/detail?order_no=${esc(v)}&shop_region=BR">Ver no TK</a>` : ""}</td>
+      <td>${ml ? `<a class="ver-ml" target="_blank" rel="noopener" href="https://vendedores.mercadolivre.com.br/vendas/${esc(v)}/detalhe">Ver no ML</a>` : r.plataforma === "TikTok" ? `<a class="ver-ml tk" target="_blank" rel="noopener" href="https://seller-br.tiktok.com/order/detail?order_no=${esc(v)}&shop_region=BR">Ver no TK</a>` : r.plataforma === "Shopee" ? `<a class="ver-ml sh" target="_blank" rel="noopener" href="https://seller.shopee.com.br/portal/sale/order" title="Copia o ID do pedido: cole na busca (Ctrl+V)" onclick="navigator.clipboard.writeText('${esc(v)}')">Ver na SH</a>` : ""}</td>
       <td><a class="venda" onclick="editar('${k}', ${r.n})">${esc(v)}</a><button class="copiar" title="Copiar" onclick="copiar(this, '${esc(v)}')">${COPIA}</button></td>
       <td><span class="ponto ${r.plataforma === "Shopee" ? "shopee" : ""}"></span>${esc(r.plataforma)}</td>
       <td>${esc(r.cliente)}</td><td>${esc(r.sku)}<br><small class="cinza">${esc(r.produto || "")}</small></td>
