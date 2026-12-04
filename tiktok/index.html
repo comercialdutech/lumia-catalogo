@@ -117,6 +117,7 @@
  </aside>
  <div class="maincol">
   <div class="topbar"><h1 id="titulo">Painel</h1><div class="spacer"></div>
+   <select class="search" id="loja" title="Loja do TikTok" style="margin-right:8px"><option value="dutech">Dutech</option><option value="lumia">Lumia</option></select>
    <span class="pill" id="estado"><span class="dot"></span><span>carregando…</span></span></div>
   <main id="main"></main>
  </div>
@@ -136,6 +137,9 @@ const NOME = {ok: "OK", pendente: "A aplicar", prejuizo: "Prejuízo", custo_mudo
   fora_campanha: "Fora de campanha", outra_campanha: "Outra campanha", acima_cheio: "Mín. acima do cheio", pausado: "Pausado"};
 const TITULOS = {painel: "Painel", produtos: "Produtos e preços mínimos", saude: "Saúde dos anúncios", historico: "Histórico", regra: "Taxas e imposto", ajuda: "Instruções"};
 let D = null, aba = localStorage.ttAba || "painel", rodando = false, parar = false;
+// loja do TikTok (04/12/2026: Dutech e Lumia). Cada uma tem preço mínimo, taxas e histórico próprios no worker
+const LOJAS = {dutech: "Dutech", lumia: "Lumia"};
+let CONTA = LOJAS[localStorage.ttConta] ? localStorage.ttConta : "dutech";
 let busca = "", fSit = "", ord = ["sit", 1], buscaP = "";
 const sujo = {}, marcados = new Set(), marcadosP = new Set();
 let logHtml = `<span class="skip">O log aparece aqui quando você clicar em "Simular" ou "Rodar agora".</span>`;
@@ -143,7 +147,8 @@ const campTxt = (preco, d) => d == null ? "—" : `${brl(preco)}<br><small>−${
 const alvoTxt = p => !p ? "—" : p.desconto < 1 ? `<span class="neg">sem desconto</span>` : `${brl(p.cheio)}<br><small>−${p.desconto}% → ${brl(p.venda)}</small>`;
 
 async function api(rota, corpo) {
-  const r = await fetch(PROXY + rota, corpo ? {method: "POST", headers: cab(), body: JSON.stringify(corpo)} : {headers: cab()});
+  const url = PROXY + rota + (rota.includes("?") ? "&" : "?") + "conta=" + CONTA;
+  const r = await fetch(url, corpo ? {method: "POST", headers: cab(), body: JSON.stringify(corpo)} : {headers: cab()});
   if (r.status === 401) { telaLogin(localStorage.usuario ? "Usuário ou senha errados (precisa ser da equipe)." : ""); throw new Error("login"); }
   const j = await r.json().catch(() => ({erro: `resposta inválida (${r.status})`}));
   if (!r.ok) throw new Error(j.erro || r.status);
@@ -161,8 +166,14 @@ function telaLogin(msg) {
 async function carregar() {
   try { D = await api("/dados"); }
   catch (e) { if (e.message !== "login") estado("erro: " + e.message, "off"); return; }
+  if (D.lojas && !D.lojas.includes(CONTA)) {
+    estado(`loja ${LOJAS[CONTA]} não conectada`, "off");
+    $("main").innerHTML = `<div class="card"><h2>A loja ${LOJAS[CONTA]} ainda não está ligada ao TikTok Promo</h2>
+      <div class="sub">Falta autorizar o app na loja ${LOJAS[CONTA]} TikTok (Partner Center → link de autorização, logado como vendedor dela).</div></div>`;
+    return;
+  }
   const lido = D.lido_em ? new Date(D.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "nunca";
-  estado(`loja Dutech · TikTok lido em ${lido}`, "ok");
+  estado(`loja ${LOJAS[CONTA]} · TikTok lido em ${lido}`, "ok");
   desenhar();
 }
 const regra = () => ({...REGRA_PADRAO, ...D.regra});
@@ -441,6 +452,14 @@ function ajuda() {
 }
 
 document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => { aba = b.dataset.tab; try { localStorage.ttAba = aba; } catch {} if (D) desenhar(); });
+$("loja").value = CONTA;
+$("loja").onchange = () => {
+  if (rodando) { $("loja").value = CONTA; return alert("Espere o Rodar terminar antes de trocar de loja."); }
+  if (Object.keys(sujo).length && !confirm("Tem preço digitado sem salvar nesta loja. Trocar de loja e perder?")) { $("loja").value = CONTA; return; }
+  CONTA = $("loja").value; try { localStorage.ttConta = CONTA; } catch {}
+  for (const k in sujo) delete sujo[k]; marcados.clear(); marcadosP.clear(); D = null;
+  $("main").innerHTML = ""; estado("carregando " + LOJAS[CONTA] + "…"); carregar();
+};
 carregar();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !rodando && !Object.keys(sujo).length) carregar(); });
 </script></body></html>
