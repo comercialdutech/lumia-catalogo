@@ -1,5 +1,5 @@
 {
- "_obs": "Taxas negociadas, em %. Lista por bandeira: [debito, credito a vista, 2x, 3x, ...]; lista mais curta = a operadora nao parcela alem disso. Bandeira outras usa a tabela elo. Unica fonte: lida pela pagina de taxas e pela tela de pedido (site/pedido) e importada pelo worker do hub. Cielo nao separa por bandeira (visa = elo). MUDOU UMA TAXA: dar push no site E 'npx wrangler deploy' no proxy/ (o worker leva uma copia deste arquivo no deploy). Sem o deploy, a tela de pedido avisa a diferenca e trava o Confirmar.",
+ "_obs": "Taxas negociadas, em %. Lista por bandeira: [debito, credito a vista, 2x, 3x, ...]; lista mais curta = a operadora nao parcela alem disso. Bandeira outras usa a tabela elo. Unica fonte: lida pela pagina de taxas e pela tela de pedido (site/pedido) e importada pelo worker do hub. Cielo maquininha (print do painel, 05/12): elo e outras(=Amex, sem debito) proprias; 10x-12x de elo/outras = visa + a mesma diferenca do 2x-9x (0,65 / 0,60), conferir no painel. Cielo link segue visa = elo. MUDOU UMA TAXA: dar push no site E 'npx wrangler deploy' no proxy/ (o worker leva uma copia deste arquivo no deploy). Sem o deploy, a tela de pedido avisa a diferenca e trava o Confirmar.",
  "MAX_PARC": {
   "PagSeguro": 18,
   "Cielo": 12
@@ -67,19 +67,34 @@
      12.09
     ],
     "elo": [
-     0.9,
-     3.16,
-     4.64,
-     5.25,
-     5.86,
-     6.5,
-     7.14,
-     8.04,
-     8.93,
-     9.93,
-     10.27,
-     11.06,
-     12.09
+     1.45,
+     3.71,
+     5.29,
+     5.9,
+     6.51,
+     7.15,
+     7.79,
+     8.69,
+     9.58,
+     10.58,
+     10.92,
+     11.71,
+     12.74
+    ],
+    "outras": [
+     null,
+     3.66,
+     5.24,
+     5.85,
+     6.46,
+     7.1,
+     7.74,
+     8.64,
+     9.53,
+     10.53,
+     10.87,
+     11.66,
+     12.69
     ]
    }
   },

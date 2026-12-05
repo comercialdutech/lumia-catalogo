@@ -124,7 +124,8 @@ function somarItem(itens, item) {
 function taxaDoCartao(tabela, pg) {
   const op = (((tabela && tabela.TAXAS) || {})[pg.canal] || {})[pg.operadora];
   if (!op || !Number.isInteger(pg.parcelas) || pg.parcelas < 0 || pg.parcelas > ((tabela.MAX_PARC || {})[pg.operadora] || 0)) return null;
-  const t = (op[pg.bandeira === "outras" ? "elo" : pg.bandeira] || [])[pg.parcelas];
+  // "outras" usa a propria tabela quando a operadora tem uma (Cielo: Amex, 05/12), senao a da Elo
+  const t = (op[pg.bandeira] || (pg.bandeira === "outras" ? op.elo : null) || [])[pg.parcelas];
   return typeof t === "number" ? t : null;
 }
 // Repassar = taxa EMBUTIDA nos precos (dono, 23/10): cada preco sobe pelo mesmo fator, ate o centavo de cima.

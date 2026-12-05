@@ -61,7 +61,8 @@
 // do hub leem o mesmo arquivo, entao a taxa mostrada aqui e a do pedido nunca divergem.
 let TAXAS = {}, MAX_PARC = {};
 const OPERADORAS = ["PagSeguro", "Cielo"];
-// Hipercard/Amex/Diners/etc. tem a mesma taxa da Elo nas duas tabelas da PagSeguro.
+// Hipercard/Amex/Diners/etc. tem a mesma taxa da Elo nas duas tabelas da PagSeguro. Na Cielo
+// maquininha "outras" tem tabela propria (a da Amex, 05/12).
 const BANDEIRAS = {visa: "Visa / Master", elo: "Elo", outras: "Outras"};
 const tabelaDe = b => b === "outras" ? "elo" : b;
 
@@ -81,7 +82,8 @@ function abas(id, opcoes, chave){
 function taxa(op, i){
   const t = TAXAS[est.canal][op];
   if (i > MAX_PARC[op]) return undefined;               // i >= 2 e o n. de parcelas
-  return t ? t[tabelaDe(est.bandeira)][i] ?? null : null; // null = sem taxa cadastrada
+  // "outras" com tabela propria (Cielo: Amex, 05/12) usa a dela; senao cai na da Elo
+  return t ? (t[est.bandeira] || t[tabelaDe(est.bandeira)])[i] ?? null : null; // null = sem taxa cadastrada
 }
 
 function celula(t, melhor, parc){
