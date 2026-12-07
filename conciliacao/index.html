@@ -68,7 +68,7 @@
   <button class="tema-bt" data-tema-botao></button>
 </div>
 <h1>Conciliação do balcão</h1>
-<p class="sub">Confere se o dinheiro de cada pedido entrou: Pix do cliente no BB da Lumia × pedidos do Tiny</p>
+<p class="sub">Cada Pix de cliente que caiu no BB da Lumia procura o seu pedido no Tiny</p>
 
 <div id="tela"></div>
 
@@ -229,7 +229,7 @@ function pedidoHtml(p, pagPorId, j) {
 
 function abasTopo() {
   return `<div class="abas" id="abaTopo" style="margin:0 0 4px">
-    <button data-a="pix" aria-pressed="${aba === "pix"}">Pix × pedidos do Tiny</button>
+    <button data-a="pix" aria-pressed="${aba === "pix"}">Pix → pedido do Tiny</button>
     <button data-a="pedidos" aria-pressed="${aba === "pedidos"}">Pedidos × cartão</button>
     <button data-a="recebimentos" aria-pressed="${aba === "recebimentos"}">Cartão × dinheiro na conta</button></div>`;
 }
@@ -313,55 +313,60 @@ async function carregarPix() {
   if (st !== 200) { tela.innerHTML = abasTopo() + `<div class="cx erro">${esc(j.erro || "erro")}</div>`; return ligarAbas(); }
   pixDe = j.de || pixDe; pixD = j; desenharPix();
 }
-const SITPIX = {pago: "Pix recebido", confirmar: "Confirmar", "sem pix": "Sem Pix"};
-const CLSPIX = {pago: "s-pago", confirmar: "s-confirmar", "sem pix": "s-pendente"};
-const pixTxt = g => `Pix ${dBR(g.dia)}${g.hora ? " " + g.hora : ""} · <b>${brl(g.valor)}</b> · ${esc(g.pagador_nome || "pagador sem nome")}${g.qr ? " · QR" : ""}`;
+const SITPIX = {"com pedido": "Com pedido", confirmar: "Confirmar", "sem pedido": "Sem pedido"};
+const CLSPIX = {"com pedido": "s-pago", confirmar: "s-confirmar", "sem pedido": "s-pendente"};
+const pedTxt = p => `<b>Pedido ${esc(p.numero)}</b> · ${esc(p.emp)} · ${dBR(p.data)} · <b>${brl(p.total)}</b> · ${esc(p.cli_nome || "")}${p.situacao_tiny ? ` <span class="mini">· ${esc(p.situacao_tiny)}</span>` : ""}`;
+const docTxt = g => g.pagador_doc ? ` <span class="mini">· ${g.pagador_doc.length === 14 ? "CNPJ " + esc(g.pagador_doc) : "CPF"}</span>` : "";
 function desenharPix() {
-  const j = pixD, t = j.totais, porId = new Map(j.soltos.map(g => [g.id, g]));
-  const disputados = new Set(j.pedidos.flatMap(p => p.candidatos || []));
-  const lista = j.pedidos.filter(p => filtroPix === "todos" ? true : filtroPix === "atencao" ? p.situacao !== "pago" : p.situacao === filtroPix);
+  const j = pixD, t = j.totais_pix;
+  const lista = j.pix.filter(g => filtroPix === "todos" ? true : filtroPix === "atencao" ? g.situacao !== "com pedido" : g.situacao === filtroPix);
+  const livres = j.pedidos.filter(p => p.situacao !== "pago");
   const bb = j.bb || {};
   const est = !bb.ligado ? `<span class="mini">BB não ligado</span>` : bb.ultima && bb.ultima.erro ? `<span class="erro">erro na última leitura: ${esc(bb.ultima.erro)}</span>`
     : bb.ultima ? `<span class="ok">ok</span> <span class="mini">· lido em ${dataHora(bb.ultima.em)}</span>` : `<span class="mini">ainda não lido</span>`;
-  const item = p => {
+  const item = g => {
     let c = "";
-    if (p.pix) c += `<div class="pg">${pixTxt(p.pix)}${p.manual ? ` <span class="mini">· casado à mão</span>` : ""}<br>
-      <button class="mini-bt sec" data-pdesc="${esc(p.chave)}|${esc(p.pix.id)}">Não é este Pix</button></div>`;
-    for (const id of p.candidatos || []) { const g = porId.get(id); if (g) c += `<div class="pg">${pixTxt(g)}<br><button class="mini-bt" data-pcasa="${esc(p.chave)}|${esc(g.id)}">É este</button></div>`; }
-    if (!p.pix && !(p.candidatos || []).length) {
-      if (abrirPix === p.chave) {
-        const op = j.soltos.slice().sort((a, b) => Math.abs(a.valor - p.total) - Math.abs(b.valor - p.total)).slice(0, 8);
-        c += op.length ? op.map(g => `<div class="pg">${pixTxt(g)}<br><button class="mini-bt" data-pcasa="${esc(p.chave)}|${esc(g.id)}">Casar com este</button></div>`).join("")
-                       : `<p class="mini">nenhum Pix sem pedido no período</p>`;
-      } else c += `<button class="mini-bt sec" data-pabrir="${esc(p.chave)}">Casar à mão</button>`;
+    if (g.pedido) c += `<div class="pg">${pedTxt(g.pedido)}${g.pedido.manual ? ` <span class="mini">· casado à mão</span>` : ""}
+      ${g.pedido.motivo ? `<div class="motivo">${esc(g.pedido.motivo)}</div>` : ""}
+      <br><button class="mini-bt sec" data-pdesc="${esc(g.pedido.chave)}|${esc(g.id)}">Não é este pedido</button></div>`;
+    for (const p of g.candidatos || []) c += `<div class="pg">${pedTxt(p)}<br><button class="mini-bt" data-pcasa="${esc(p.chave)}|${esc(g.id)}">É este</button></div>`;
+    if (g.situacao === "sem pedido") {
+      if (abrirPix === g.id) {
+        const op = livres.slice().sort((a, b) => Math.abs(a.total - g.valor) - Math.abs(b.total - g.valor) || (a.data === g.dia ? -1 : 0) - (b.data === g.dia ? -1 : 0)).slice(0, 8);
+        c += op.length ? op.map(p => `<div class="pg">${pedTxt(p)}<br><button class="mini-bt" data-pcasa="${esc(p.chave)}|${esc(g.id)}">Casar com este</button></div>`).join("")
+                       : `<p class="mini">nenhum pedido sem Pix no período</p>`;
+      } else c += `<button class="mini-bt sec" data-pabrir="${esc(g.id)}">Procurar o pedido</button>`;
     }
-    return `<div class="ped"><div class="topo"><div><span class="selo ${CLSPIX[p.situacao]}">${SITPIX[p.situacao]}</span>
-      <b>Pedido ${esc(p.numero)}</b> <span class="mini">· ${esc(p.emp)} · ${dBR(p.data)} · ${esc(p.situacao_tiny || "")}</span>
-      <div class="mini">${esc(p.cli_nome || "")}</div></div><div class="v">${brl(p.total)}</div></div>
-      ${p.motivo ? `<div class="motivo">${esc(p.motivo)}</div>` : ""}${c}</div>`;
+    const motivo = g.situacao === "confirmar" ? `${g.candidatos.length} pedidos de ${brl(g.valor)} no dia: escolha o certo`
+      : g.situacao === "sem pedido" ? "nenhum pedido da Loja principal com este valor no dia" : "";
+    return `<div class="ped"><div class="topo"><div><span class="selo ${CLSPIX[g.situacao]}">${SITPIX[g.situacao]}</span>
+      <b>Pix ${dBR(g.dia)}${g.hora ? " " + esc(g.hora) : ""}</b>${g.qr ? ` <span class="mini">· QR</span>` : ""}
+      <div class="mini">${esc(g.pagador_nome || "pagador sem nome")}${docTxt(g)}</div></div><div class="v">${brl(g.valor)}</div></div>
+      ${motivo ? `<div class="motivo">${motivo}</div>` : ""}${c}</div>`;
   };
+  const semPix = j.pedidos.filter(p => p.situacao === "sem pix");
   tela.innerHTML = abasTopo() + `
     <div class="cx"><div class="linha">
       <div><label>De</label><input type="date" id="pde" value="${pixDe}" min="${INICIO_PIX}"></div>
       <div><label>Até</label><input type="date" id="pate" value="${pixAte}"></div>
       <div style="flex:0 0 auto"><button id="pver">Ver</button></div></div></div>
     <div class="tot">
-      <div><span>Pedidos (Loja principal)</span><b>${brl(t.pedidos)}</b><span>${t.n.pedidos} pedido(s)</span></div>
-      <div><span>Com Pix encontrado</span><b class="ok">${brl(t.pagos)}</b><span>${t.n.pagos}</span></div>
-      <div><span>Confirmar</span><b>${brl(t.confirmar)}</b></div>
-      <div><span>Sem Pix</span><b>${brl(t.sem_pix)}</b><span>cartão, dinheiro ou não pago</span></div>
-      <div><span>Pix sem pedido</span><b class="${t.pix_sem_pedido ? "erro" : ""}">${brl(t.pix_sem_pedido)}</b><span>${t.n.soltos} de ${t.n.pix} Pix</span></div>
+      <div><span>Pix recebidos</span><b>${brl(t.total)}</b><span>${t.n.pix} Pix de cliente</span></div>
+      <div><span>Com pedido</span><b class="ok">${brl(t.com_pedido)}</b><span>${t.n.com_pedido}</span></div>
+      <div><span>Confirmar</span><b>${brl(t.confirmar)}</b><span>${t.n.confirmar}</span></div>
+      <div><span>Sem pedido</span><b class="${t.sem_pedido ? "erro" : ""}">${brl(t.sem_pedido)}</b><span>${t.n.sem_pedido}</span></div>
+      <div><span>Pedidos sem Pix</span><b>${brl(t.pedidos_sem_pix)}</b><span>${t.n.pedidos_sem_pix} · cartão, dinheiro ou não pago</span></div>
     </div>
     <div class="cx fontes">Extrato do BB (Lumia): ${est} ${bb.ligado ? `<button class="mini-bt sec" id="plerbb">Ler o BB agora</button>` : ""}<br>
-      <span class="mini">Conferência a partir de 07/12/2026. Critério: valor exato e mesmo dia. Valor repetido no dia desempata pelo CPF/CNPJ de quem pagou. Pedidos cancelados ficam fora.</span></div>
+      <span class="mini">Conferência a partir de 07/12/2026. Cada Pix de cliente que caiu no BB procura o seu pedido da Loja principal (Lumia e Dutech): valor exato e mesmo dia. Valor repetido no dia desempata pelo CPF/CNPJ de quem pagou. Pedidos cancelados ficam fora.</span></div>
     <div class="abas" id="fpix">
-      ${[["atencao", "Precisa de atenção"], ["sem pix", "Sem Pix"], ["confirmar", "Confirmar"], ["pago", "Pix recebido"], ["todos", "Todos"]]
+      ${[["atencao", "Precisa de atenção"], ["sem pedido", "Sem pedido"], ["confirmar", "Confirmar"], ["com pedido", "Com pedido"], ["todos", "Todos"]]
         .map(([k, n]) => `<button data-f="${k}" aria-pressed="${filtroPix === k}">${n}</button>`).join("")}
     </div>
     <div class="cx">${lista.length ? lista.map(item).join("") : `<p class="mini">nada aqui neste período</p>`}</div>
-    <h2>Pix sem pedido</h2>
-    <div class="cx">${j.soltos.filter(g => !disputados.has(g.id)).map(g => `<div class="solto">${pixTxt(g)}${g.pagador_doc ? ` <span class="mini">· ${esc(g.pagador_doc.length === 14 ? "CNPJ " + g.pagador_doc : "CPF")}</span>` : ""}</div>`).join("")
-      || `<p class="mini">todo Pix do período tem pedido</p>`}</div>`;
+    <h2>Pedidos sem Pix</h2>
+    <div class="cx"><p class="mini">Pedidos da Loja principal que não acharam Pix: pagos no cartão ou dinheiro, ou ainda não pagos.</p>
+      ${semPix.map(p => `<div class="solto">${pedTxt(p)}</div>`).join("") || `<p class="mini">todo pedido do período tem Pix</p>`}</div>`;
   ligarAbas();
   $("pver").onclick = () => { pixDe = $("pde").value || pixDe; pixAte = $("pate").value || pixAte; carregarPix(); };
   $("fpix").onclick = e => { const f = e.target.dataset.f; if (f) { filtroPix = f; desenharPix(); } };
