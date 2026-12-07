@@ -190,10 +190,10 @@ function linhas() {
 const tagSit = l => `<span class="tag t-${l.sit}" ${l.outra_campanha ? `title="${esc(l.outra_campanha)}"` : ""}>${NOME[l.sit]}</span>`;
 const contaMin = (l, R) => !l.min ? "sem custo no Tiny" :
   (l.min.taxa >= (R.teto ?? 50) ?   // taxa % no teto: vira R$ fixo na conta
-  `Mínimo ${brl(l.min.venda)} = (custo ${brl(l.custo)} + taxa fixa ${brl(l.min.fixa)} + taxa no teto ${brl(l.min.taxa)}${R.frete ? " + frete " + brl(R.frete) : ""}) ÷ (1${R.comissao ? ` − comissão ${R.comissao}%` : ""} − imposto ${R.imposto}%)` :
-  `Mínimo ${brl(l.min.venda)} = (custo ${brl(l.custo)} + taxa fixa ${brl(l.min.fixa)}${R.frete ? " + frete " + brl(R.frete) : ""}) ÷ (1 − taxa ${l.min.faixa.split("%")[0]}%${R.comissao ? ` − comissão ${R.comissao}%` : ""} − imposto ${R.imposto}%)`);
+  `Mínimo ${brl(l.min.venda)} = (custo ${brl(l.custo)} + taxa fixa ${brl(l.min.fixa)} + taxa no teto ${brl(l.min.taxa)}${R.frete ? " + frete " + brl(R.frete) : ""}) ÷ (1${R.comissao ? ` − comissão ${R.comissao}%` : ""}${R.afiliado ? ` − afiliado ${R.afiliado}%` : ""} − imposto ${R.imposto}%)` :
+  `Mínimo ${brl(l.min.venda)} = (custo ${brl(l.custo)} + taxa fixa ${brl(l.min.fixa)}${R.frete ? " + frete " + brl(R.frete) : ""}) ÷ (1 − taxa ${l.min.faixa.split("%")[0]}%${R.comissao ? ` − comissão ${R.comissao}%` : ""}${R.afiliado ? ` − afiliado ${R.afiliado}%` : ""} − imposto ${R.imposto}%)`);
 const contaMargem = c => !c || c.margem == null ? "" :
-  `Venda ${brl(c.preco)} − taxa ${brl(c.taxa)}${c.comissao ? " − comissão " + brl(c.comissao) : ""} − taxa fixa ${brl(c.fixa)} − imposto ${brl(c.imposto)}${c.frete ? " − frete " + brl(c.frete) : ""} − custo ${brl(c.custo)} = ${brl(c.margem)}`;
+  `Venda ${brl(c.preco)} − taxa ${brl(c.taxa)}${c.comissao ? " − comissão " + brl(c.comissao) : ""}${c.afiliado ? " − afiliado " + brl(c.afiliado) : ""} − taxa fixa ${brl(c.fixa)} − imposto ${brl(c.imposto)}${c.frete ? " − frete " + brl(c.frete) : ""} − custo ${brl(c.custo)} = ${brl(c.margem)}`;
 
 function desenhar() {
   document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === aba));
@@ -311,7 +311,7 @@ function produtos() {
   const th = (k, t, n = "") => `<th class="sort ${n}" data-ord="${k}">${t}${ord[0] === k ? (ord[1] > 0 ? " ▲" : " ▼") : ""}</th>`;
   const nSujo = Object.keys(sujo).length;
   $("main").innerHTML = `<div class="card"><h2>Produtos e preços mínimos</h2>
-    <div class="sub"><b>Mín. p/ venda</b> é o menor preço que não dá prejuízo (margem de contribuição zero: taxa do TikTok ${R.faixas.at(-1).com}% + taxa fixa${R.comissao ? ` + comissão ${R.comissao}%` : ""} + imposto ${R.imposto}%${R.frete ? " + frete" : ""}; sem custo operacional).
+    <div class="sub"><b>Mín. p/ venda</b> é o menor preço que não dá prejuízo (margem de contribuição zero: taxa do TikTok ${R.faixas.at(-1).com}% + taxa fixa${R.comissao ? ` + comissão ${R.comissao}%` : ""}${R.afiliado ? ` + afiliado ${R.afiliado}%` : ""} + imposto ${R.imposto}%${R.frete ? " + frete" : ""}; sem custo operacional).
       Digite o <b>preço mínimo</b> de cada anúncio e clique em <b>Salvar preços</b>. Como o TikTok só aceita desconto em % inteiro, o cliente paga o primeiro preço do cheio com desconto inteiro que fica <b>igual ou acima</b> do mínimo (coluna <b>Vai ficar</b>).
       Em <span class="neg">vermelho</span>: abaixo do mínimo = prejuízo. Salvar não muda nada no TikTok: para isso use <b>Rodar agora</b> no Painel.</div>
     <div class="toolbar"><input class="search" id="buscaP" placeholder="Buscar por SKU ou título…" value="${esc(buscaP)}">
@@ -416,10 +416,11 @@ function historico() {
 }
 function telaRegra() {
   const R = regra();
-  $("main").innerHTML = `<div class="card"><h2>Taxas e imposto</h2><div class="sub">Entram no Mín. p/ venda: (custo + taxa fixa + frete) ÷ (1 − taxa − comissão − imposto). Custo operacional não entra.</div>
+  $("main").innerHTML = `<div class="card"><h2>Taxas e imposto</h2><div class="sub">Entram no Mín. p/ venda: (custo + taxa fixa + frete) ÷ (1 − taxa − comissão − afiliado − imposto). Custo operacional não entra.</div>
     <div class="grid">
      <div class="field"><label>Imposto %</label><input id="g_imp" value="${R.imposto}"></div>
      <div class="field"><label>Comissão da plataforma %</label><input id="g_com" value="${R.comissao || 0}"><span class="hint">0 durante a isenção (até R$ 17 mil vendidos na loja). Quando o alerta do WhatsApp ficar 🔴, ponha 6 (foi a comissão cobrada em 27-28/10)</span></div>
+     <div class="field"><label>Afiliado %</label><input id="g_afi" value="${R.afiliado || 0}"><span class="hint">Comissão do afiliado reservada em TODA venda (7,5% medido). Sem ela, venda por afiliado de produto barato dá prejuízo</span></div>
      <div class="field"><label>Frete por pedido (R$)</label><input id="g_fre" value="${R.frete || 0}"><span class="hint">0: medido nos pedidos, o frete grátis não sai do vendedor</span></div></div>
     <h2 style="margin-top:8px">Taxa do TikTok por faixa</h2><div class="sub">Medida em 48 pedidos reais (19/11/2026): 6% + R$ 6 por item, com os 6% limitados a R$ 50 por item (Kobra X, 07/12/2026: taxa de R$ 56); num item de R$ 26 a fixa foi R$ 4 (o limite exato da faixa baixa ainda não foi medido). Deixe "até" vazio na última.</div>
     <div class="twrap" style="max-width:460px"><table><thead><tr><th>Até (R$)</th><th>Taxa %</th><th>Fixa R$</th></tr></thead><tbody>
@@ -428,7 +429,7 @@ function telaRegra() {
     <p><button class="btn primary" id="salvarRegra">Salvar</button> <span class="saved" id="salvoR">Salvo ✓</span></p></div>`;
   const n = id => Number(String($(id).value).replace(",", "."));
   $("salvarRegra").onclick = async () => {
-    const r = {...D.regra, imposto: n("g_imp"), comissao: n("g_com") || 0, frete: n("g_fre") || 0,
+    const r = {...D.regra, imposto: n("g_imp"), comissao: n("g_com") || 0, afiliado: n("g_afi") || 0, frete: n("g_fre") || 0,
       faixas: R.faixas.map((_, i) => ({ate: $("f_ate" + i).value.trim() ? n("f_ate" + i) : null, com: n("f_com" + i), fixa: n("f_fix" + i)}))};
     try { await api("/regra", {regra: r}); await carregar(); $("salvoR").classList.add("show"); } catch (e) { alert(e.message); }
   };
@@ -445,7 +446,7 @@ function ajuda() {
     <li><b>Mín. p/ venda</b> = (custo + taxa fixa + frete) ÷ (1 − taxa do TikTok − comissão − imposto). É a margem de contribuição zero: <b>não</b> inclui custo operacional nem lucro.</li>
     <li><b>Margem de contribuição</b> = preço − taxa − comissão − taxa fixa − imposto − frete − custo. Passe o mouse nos valores para ver a conta.</li>
     <li>Taxa medida nos pedidos: <b>6% + R$ 6 por item</b>, com os 6% parando em <b>R$ 50 por item</b> (item acima de R$ 833). A <b>comissão</b> está em 0 pela isenção até R$ 17 mil; quando acabar, ponha 6% na aba Taxas.</li>
-    <li>Venda por <b>afiliado</b> paga a comissão do afiliado a mais (em média ~7,5% nos pedidos medidos). Ela não entra no mínimo: deixe folga nos produtos que vendem por afiliado.</li></ul></div>
+    <li>Venda por <b>afiliado</b> paga a comissão do afiliado a mais (~7,5% nos pedidos medidos). Desde 07/12/2026 ela fica reservada em toda venda (campo <b>Afiliado %</b> na aba Taxas): venda direta sobra mais.</li></ul></div>
    <div class="card ajuda"><h2>Como o TikTok funciona aqui</h2><ul>
     <li>A campanha do TikTok é <b>desconto direto em % inteiro</b> (30%, 33%…): ele não aceita 30,5%. Por isso o cliente paga o primeiro preço com desconto inteiro que fica <b>igual ou acima</b> do preço mínimo, até 1% do cheio a mais. A coluna <b>Vai ficar</b> mostra o resultado.</li>
     <li>O <b>preço cheio não muda</b> por aqui (ele vem do Tiny). Se o preço mínimo passar do cheio, não dá desconto: suba o cheio no Tiny ou baixe o mínimo.</li>

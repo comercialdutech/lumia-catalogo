@@ -10,10 +10,13 @@
 //   o frete NÃO sai do vendedor (o TikTok cobre: settlement = venda − fee).
 //   TETO (07/12/2026, 5 vendas da Kobra X a R$ 3.299,10): os 6% da taxa param em R$ 50 por item → taxa R$ 56;
 //   a comissão de 6% da plataforma NÃO tem teto (197,95 = 6% cheio). Item abaixo de R$ 833,33 não muda nada.
+//   AFILIADO (07/12/2026, dono: "opção 1"): a comissão do afiliado (7,5% medido, sem teto) entra na conta como se toda
+//   venda fosse por afiliado — o PETG preto a R$ 48,76 no relâmpago deu prejuízo nas vendas por afiliado. regra.afiliado = %.
 export const TETO_TAXA = 50;
 export const REGRA_PADRAO = {
   imposto: 7, frete: 0,
   comissao: 0,   // comissão da plataforma %: 0 na isenção; ao passar dos R$ 17 mil, pôr 6
+  afiliado: 0,   // comissão do afiliado % (reservada em toda venda); 7,5 desde 07/12/2026
   faixas: [{ate: 29.99, com: 6, fixa: 4}, {ate: null, com: 6, fixa: 6}],
   teto: TETO_TAXA,   // R$ por item na parte % da taxa (regra salva antes de 07/12 não tem: vale o TETO_TAXA)
 };
@@ -28,10 +31,11 @@ export const faixaDe = (preco, faixas) => faixas.find(f => f.ate == null || prec
 
 // margem de contribuição de um preço de venda (o que o cliente paga na campanha)
 export function conta(preco, custo, regra) {
-  const f = faixaDe(preco, regra.faixas), frete = regra.frete || 0, comPct = regra.comissao || 0;
+  const f = faixaDe(preco, regra.faixas), frete = regra.frete || 0, comPct = regra.comissao || 0, afPct = regra.afiliado || 0;
   const taxa = Math.min(preco * f.com / 100, tetoDe(regra)), comissao = preco * comPct / 100, imposto = preco * regra.imposto / 100;
-  const margem = custo > 0 ? preco - taxa - comissao - f.fixa - imposto - frete - custo : null;
-  return {preco, custo, taxa: r2(taxa), comissao: r2(comissao), fixa: f.fixa, imposto: r2(imposto), frete,
+  const afiliado = preco * afPct / 100;
+  const margem = custo > 0 ? preco - taxa - comissao - afiliado - f.fixa - imposto - frete - custo : null;
+  return {preco, custo, taxa: r2(taxa), comissao: r2(comissao), afiliado: r2(afiliado), fixa: f.fixa, imposto: r2(imposto), frete,
           margem: margem == null ? null : r2(margem), margem_pct: margem == null ? null : r2(margem / preco * 100),
           faixa: `${f.com}%${comPct ? ` + ${brl(comPct)}%` : ""} + ${brl(f.fixa)}`};
 }
@@ -40,7 +44,7 @@ export function conta(preco, custo, regra) {
 // Com o teto: se a taxa % desse preço passa do teto, a taxa vira R$ fixo e o preço sai da outra conta.
 export function precoMinimo(custo, regra, meta = 0) {
   if (!(custo > 0)) return null;
-  const fs = regra.faixas, teto = tetoDe(regra), resto = (regra.imposto + (regra.comissao || 0)) / 100 + meta;
+  const fs = regra.faixas, teto = tetoDe(regra), resto = (regra.imposto + (regra.comissao || 0) + (regra.afiliado || 0)) / 100 + meta;
   for (let k = 0; k < fs.length; k++) {
     const f = fs[k], livre = 1 - f.com / 100 - resto, fixo = custo + f.fixa + (regra.frete || 0);
     if (livre <= 0) continue;
