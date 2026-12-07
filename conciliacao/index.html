@@ -274,10 +274,31 @@ function desenharRec() {
     </div>
     <div class="cx">${vazio || ([...porDia].map(([d, rs]) => `<div class="dia"><span>${dBR(d)}</span><span>${brl(rs.reduce((s, r) => s + Number((r.valor_pago ?? r.valor_previsto) || 0), 0))}</span></div>${rs.map(linha).join("")}`).join("")
       || `<p class="mini">nada aqui neste período</p>`)}</div>
-    <p class="mini">PagBank: dinheiro no saldo da conta PagBank, lido do extrato financeiro (chega no dia seguinte). Cielo: próxima fase.</p>`;
+    ${depositosHtml(j)}
+    <p class="mini">PagBank: dinheiro no saldo da conta PagBank, lido do extrato financeiro (chega no dia seguinte). Cielo: depósitos lidos do extrato do BB da Lumia a cada 3 horas; o que ela deveria pagar, venda a venda, entra com o relatório da Cielo.</p>`;
   ligarAbas();
   $("rver").onclick = () => { recDe = $("rde").value || recDe; recAte = $("rate").value || recAte; carregarRec(); };
+  if ($("lerbb")) $("lerbb").onclick = async () => {
+    $("lerbb").disabled = true; $("lerbb").textContent = "lendo o extrato...";
+    const [st, r] = await api("concilia=coletar_bb", {});
+    if (st !== 200) alert(r.erro || "não consegui ler o BB");
+    carregarRec();
+  };
   $("frec").onclick = e => { const f = e.target.dataset.f; if (f) { filtroRec = f; desenharRec(); } };
+}
+
+// depositos da Cielo na conta da Lumia no BB (extrato pela API, com certificado)
+function depositosHtml(j) {
+  const bb = j.bb || {}, ds = j.depositos_cielo || [];
+  const est = !bb.ligado ? `<span class="mini">BB não ligado</span>`
+    : bb.ultima && bb.ultima.erro ? `<span class="erro">erro na última leitura: ${esc(bb.ultima.erro)}</span>`
+    : bb.ultima ? `<span class="ok">ok</span> <span class="mini">· lido em ${dataHora(bb.ultima.em)}</span>` : `<span class="mini">ainda não lido</span>`;
+  const total = ds.reduce((s, d) => s + Number(d.valor || 0), 0);
+  return `<h2>Depósitos da Cielo no BB (Lumia)</h2>
+    <div class="cx"><div class="fontes">Extrato do BB: ${est} ${bb.ligado ? `<button class="mini-bt sec" id="lerbb">Ler o BB agora</button>` : ""}</div>
+    ${ds.length ? ds.map(d => `<div class="solto"><div class="topo"><span>${dBR(d.dia)}${d.futuro ? " <span class=\"mini\">(lançamento futuro)</span>" : ""}</span><b>${brl(d.valor)}</b></div></div>`).join("")
+       + `<div class="dia"><span>Total no período</span><span>${brl(total)}</span></div>`
+       : `<p class="mini">nenhum depósito da Cielo no período</p>`}</div>`;
 }
 
 async function clique(e) {
