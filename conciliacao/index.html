@@ -68,7 +68,7 @@
   <button class="tema-bt" data-tema-botao></button>
 </div>
 <h1>Conciliação do balcão</h1>
-<p class="sub">Pedido → venda no cartão → dinheiro na conta (PagBank e Cielo). Pix fica de fora por enquanto.</p>
+<p class="sub">Confere se o dinheiro de cada pedido entrou: Pix do cliente no BB da Lumia × pedidos do Tiny</p>
 
 <div id="tela"></div>
 
@@ -89,7 +89,7 @@ const dBR = s => s ? s.split("-").reverse().join("/") : "";
 const parc = n => n === 0 ? "débito" : n === 1 ? "à vista" : n ? n + "x" : "";
 const band = b => ({visa: "Visa/Master", elo: "Elo", outras: "Outras"})[b] || "";
 
-let dados = null, aba = "pedidos", rec = null, filtroRec = "atencao", filtro = "atencao", de = diaBR(Date.now() - 6 * 86400e3), ate = diaBR(), abrir = null;
+let dados = null, aba = "pix", pixD = null, filtroPix = "atencao", abrirPix = null, rec = null, filtroRec = "atencao", filtro = "atencao", de = diaBR(Date.now() - 6 * 86400e3), ate = diaBR(), abrir = null;
 
 async function api(qs, corpo) {
   let r;
@@ -123,7 +123,7 @@ async function iniciar() {
     tela.innerHTML = `<div class="cx"><p class="erro">Seu usuário não vê a conciliação.</p><p class="mini">Quem libera é o Paulo.</p></div>`;
     return;
   }
-  carregar();
+  carregarPix();
 }
 
 async function carregar() {
@@ -229,12 +229,13 @@ function pedidoHtml(p, pagPorId, j) {
 
 function abasTopo() {
   return `<div class="abas" id="abaTopo" style="margin:0 0 4px">
-    <button data-a="pedidos" aria-pressed="${aba === "pedidos"}">Pedidos × vendas</button>
-    <button data-a="recebimentos" aria-pressed="${aba === "recebimentos"}">Vendas × dinheiro na conta</button></div>`;
+    <button data-a="pix" aria-pressed="${aba === "pix"}">Pix × pedidos do Tiny</button>
+    <button data-a="pedidos" aria-pressed="${aba === "pedidos"}">Pedidos × cartão</button>
+    <button data-a="recebimentos" aria-pressed="${aba === "recebimentos"}">Cartão × dinheiro na conta</button></div>`;
 }
 function ligarAbas() {
   $("abaTopo").onclick = e => { const a = e.target.dataset.a; if (!a || a === aba) return;
-    aba = a; a === "pedidos" ? (dados ? desenhar() : carregar()) : carregarRec(); };
+    aba = a; a === "pix" ? carregarPix() : a === "pedidos" ? (dados ? desenhar() : carregar()) : carregarRec(); };
 }
 
 // --- vendas x dinheiro na conta: parcela a parcela (07/12) ---
@@ -299,6 +300,85 @@ function depositosHtml(j) {
     ${ds.length ? ds.map(d => `<div class="solto"><div class="topo"><span>${dBR(d.dia)}${d.futuro ? " <span class=\"mini\">(lançamento futuro)</span>" : ""}</span><b>${brl(d.valor)}</b></div></div>`).join("")
        + `<div class="dia"><span>Total no período</span><span>${brl(total)}</span></div>`
        : `<p class="mini">nenhum depósito da Cielo no período</p>`}</div>`;
+}
+
+// --- Pix do cliente no BB x pedidos da Loja principal (valor exato, mesmo dia) ---
+let pixDe = diaBR(Date.now() - 6 * 86400e3), pixAte = diaBR();
+async function carregarPix() {
+  tela.innerHTML = abasTopo() + `<div class="cx">carregando...</div>`; ligarAbas();
+  const [st, j] = await api(`concilia=pix&de=${pixDe}&ate=${pixAte}`);
+  if (st === 401) return;
+  if (st !== 200) { tela.innerHTML = abasTopo() + `<div class="cx erro">${esc(j.erro || "erro")}</div>`; return ligarAbas(); }
+  pixD = j; desenharPix();
+}
+const SITPIX = {pago: "Pix recebido", confirmar: "Confirmar", "sem pix": "Sem Pix"};
+const CLSPIX = {pago: "s-pago", confirmar: "s-confirmar", "sem pix": "s-pendente"};
+const pixTxt = g => `Pix ${dBR(g.dia)}${g.hora ? " " + g.hora : ""} · <b>${brl(g.valor)}</b> · ${esc(g.pagador_nome || "pagador sem nome")}${g.qr ? " · QR" : ""}`;
+function desenharPix() {
+  const j = pixD, t = j.totais, porId = new Map(j.soltos.map(g => [g.id, g]));
+  const disputados = new Set(j.pedidos.flatMap(p => p.candidatos || []));
+  const lista = j.pedidos.filter(p => filtroPix === "todos" ? true : filtroPix === "atencao" ? p.situacao !== "pago" : p.situacao === filtroPix);
+  const bb = j.bb || {};
+  const est = !bb.ligado ? `<span class="mini">BB não ligado</span>` : bb.ultima && bb.ultima.erro ? `<span class="erro">erro na última leitura: ${esc(bb.ultima.erro)}</span>`
+    : bb.ultima ? `<span class="ok">ok</span> <span class="mini">· lido em ${dataHora(bb.ultima.em)}</span>` : `<span class="mini">ainda não lido</span>`;
+  const item = p => {
+    let c = "";
+    if (p.pix) c += `<div class="pg">${pixTxt(p.pix)}${p.manual ? ` <span class="mini">· casado à mão</span>` : ""}<br>
+      <button class="mini-bt sec" data-pdesc="${esc(p.chave)}|${esc(p.pix.id)}">Não é este Pix</button></div>`;
+    for (const id of p.candidatos || []) { const g = porId.get(id); if (g) c += `<div class="pg">${pixTxt(g)}<br><button class="mini-bt" data-pcasa="${esc(p.chave)}|${esc(g.id)}">É este</button></div>`; }
+    if (!p.pix && !(p.candidatos || []).length) {
+      if (abrirPix === p.chave) {
+        const op = j.soltos.slice().sort((a, b) => Math.abs(a.valor - p.total) - Math.abs(b.valor - p.total)).slice(0, 8);
+        c += op.length ? op.map(g => `<div class="pg">${pixTxt(g)}<br><button class="mini-bt" data-pcasa="${esc(p.chave)}|${esc(g.id)}">Casar com este</button></div>`).join("")
+                       : `<p class="mini">nenhum Pix sem pedido no período</p>`;
+      } else c += `<button class="mini-bt sec" data-pabrir="${esc(p.chave)}">Casar à mão</button>`;
+    }
+    return `<div class="ped"><div class="topo"><div><span class="selo ${CLSPIX[p.situacao]}">${SITPIX[p.situacao]}</span>
+      <b>Pedido ${esc(p.numero)}</b> <span class="mini">· ${esc(p.emp)} · ${dBR(p.data)} · ${esc(p.situacao_tiny || "")}</span>
+      <div class="mini">${esc(p.cli_nome || "")}</div></div><div class="v">${brl(p.total)}</div></div>
+      ${p.motivo ? `<div class="motivo">${esc(p.motivo)}</div>` : ""}${c}</div>`;
+  };
+  tela.innerHTML = abasTopo() + `
+    <div class="cx"><div class="linha">
+      <div><label>De</label><input type="date" id="pde" value="${pixDe}"></div>
+      <div><label>Até</label><input type="date" id="pate" value="${pixAte}"></div>
+      <div style="flex:0 0 auto"><button id="pver">Ver</button></div></div></div>
+    <div class="tot">
+      <div><span>Pedidos (Loja principal)</span><b>${brl(t.pedidos)}</b><span>${t.n.pedidos} pedido(s)</span></div>
+      <div><span>Com Pix encontrado</span><b class="ok">${brl(t.pagos)}</b><span>${t.n.pagos}</span></div>
+      <div><span>Confirmar</span><b>${brl(t.confirmar)}</b></div>
+      <div><span>Sem Pix</span><b>${brl(t.sem_pix)}</b><span>cartão, dinheiro ou não pago</span></div>
+      <div><span>Pix sem pedido</span><b class="${t.pix_sem_pedido ? "erro" : ""}">${brl(t.pix_sem_pedido)}</b><span>${t.n.soltos} de ${t.n.pix} Pix</span></div>
+    </div>
+    <div class="cx fontes">Extrato do BB (Lumia): ${est} ${bb.ligado ? `<button class="mini-bt sec" id="plerbb">Ler o BB agora</button>` : ""}<br>
+      <span class="mini">Critério: valor exato e mesmo dia. Valor repetido no dia desempata pelo CPF/CNPJ de quem pagou. Pedidos cancelados ficam fora.</span></div>
+    <div class="abas" id="fpix">
+      ${[["atencao", "Precisa de atenção"], ["sem pix", "Sem Pix"], ["confirmar", "Confirmar"], ["pago", "Pix recebido"], ["todos", "Todos"]]
+        .map(([k, n]) => `<button data-f="${k}" aria-pressed="${filtroPix === k}">${n}</button>`).join("")}
+    </div>
+    <div class="cx">${lista.length ? lista.map(item).join("") : `<p class="mini">nada aqui neste período</p>`}</div>
+    <h2>Pix sem pedido</h2>
+    <div class="cx">${j.soltos.filter(g => !disputados.has(g.id)).map(g => `<div class="solto">${pixTxt(g)}${g.pagador_doc ? ` <span class="mini">· ${esc(g.pagador_doc.length === 14 ? "CNPJ " + g.pagador_doc : "CPF")}</span>` : ""}</div>`).join("")
+      || `<p class="mini">todo Pix do período tem pedido</p>`}</div>`;
+  ligarAbas();
+  $("pver").onclick = () => { pixDe = $("pde").value || pixDe; pixAte = $("pate").value || pixAte; carregarPix(); };
+  $("fpix").onclick = e => { const f = e.target.dataset.f; if (f) { filtroPix = f; desenharPix(); } };
+  if ($("plerbb")) $("plerbb").onclick = async () => {
+    $("plerbb").disabled = true; $("plerbb").textContent = "lendo o extrato...";
+    const [st, r] = await api("concilia=coletar_bb", {});
+    if (st !== 200) alert(r.erro || "não consegui ler o BB");
+    carregarPix();
+  };
+  tela.onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.pabrir) { abrirPix = b.dataset.pabrir; return desenharPix(); }
+    const par = b.dataset.pcasa || b.dataset.pdesc; if (!par) return;
+    const i = par.lastIndexOf("|bbpix:"), pedido_chave = par.slice(0, i), pagamento_id = par.slice(i + 1);
+    b.disabled = true;
+    const [st, r] = await api("concilia=marcar_pix", {pedido_chave, pagamento_id, acao: b.dataset.pcasa ? "casar" : "descasar"});
+    if (st !== 200) { b.disabled = false; return alert(r.erro || "não consegui gravar"); }
+    abrirPix = null; carregarPix();
+  };
 }
 
 async function clique(e) {
