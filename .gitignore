@@ -1,0 +1,6 @@
+# nunca publicar credencial (esta pasta vai inteira p/ o GitHub Pages publico)
+*credenc*
+*token*.txt
+*.key
+*.pem
+.wrangler/
