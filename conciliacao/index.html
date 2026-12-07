@@ -51,6 +51,12 @@
  .s-divergente{background:#FEE2E2;color:#991B1B}
  .s-confirmar{background:#FEF3C7;color:#92400E}
  .s-pendente{background:var(--ic-bg);color:var(--texto)}
+ .s-fora{background:var(--ic-bg);color:var(--suave)}
+ .s-recebido{background:#DCFCE7;color:#166534}
+ .s-atrasado,.s-sem-venda{background:#FEE2E2;color:#991B1B}
+ .s-a-receber{background:var(--ic-bg);color:var(--texto)}
+ .dia{font-weight:800;font-size:14px;margin:14px 0 2px;display:flex;justify-content:space-between}
+ .dia:first-child{margin-top:0}
  .pg{background:var(--fundo);border:1px solid var(--borda);border-radius:9px;padding:8px 10px;margin-top:8px;font-size:13px}
  .motivo{font-size:13px;margin-top:4px}
  .solto{border-top:1px solid var(--linha);padding:10px 0;font-size:13px}
@@ -62,7 +68,7 @@
   <button class="tema-bt" data-tema-botao></button>
 </div>
 <h1>Conciliação do balcão</h1>
-<p class="sub">Confere se o dinheiro de cada pedido entrou: cartão (PagBank, Cielo) e Pix (BB)</p>
+<p class="sub">Pedido → venda no cartão → dinheiro na conta (PagBank e Cielo). Pix fica de fora por enquanto.</p>
 
 <div id="tela"></div>
 
@@ -76,11 +82,14 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "
 const dataHora = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); };
 const diaBR = (ms = Date.now()) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
 const NOME = {pagbank: "PagBank", cielo: "Cielo", bb: "BB"};
-const SIT = {pago: "Pago", divergente: "Divergente", confirmar: "Confirmar", pendente: "Pendente"};
+const SIT = {pago: "Pago", divergente: "Divergente", confirmar: "Confirmar", pendente: "Pendente", fora: "Pix · fora",
+  recebido: "Recebido", atrasado: "Atrasado", "a receber": "A receber", "sem venda": "Sem venda"};
+const cls = s => "s-" + String(s).replace(/ /g, "-");
+const dBR = s => s ? s.split("-").reverse().join("/") : "";
 const parc = n => n === 0 ? "débito" : n === 1 ? "à vista" : n ? n + "x" : "";
 const band = b => ({visa: "Visa/Master", elo: "Elo", outras: "Outras"})[b] || "";
 
-let dados = null, filtro = "atencao", de = diaBR(Date.now() - 6 * 86400e3), ate = diaBR(), abrir = null;
+let dados = null, aba = "pedidos", rec = null, filtroRec = "atencao", filtro = "atencao", de = diaBR(Date.now() - 6 * 86400e3), ate = diaBR(), abrir = null;
 
 async function api(qs, corpo) {
   let r;
@@ -142,7 +151,7 @@ function fontes(j) {
     : `<span class="mini">ligada, ainda sem extrato</span>`;
   return `<div class="cx fontes"><b>PagBank</b> (cartão e Pix na maquininha): ${pb}<br>
     <b>Cielo</b>: <span class="mini">próxima fase (relatório do Extrato Cielo, depois o EDI)</span><br>
-    <b>BB Pix</b>: <span class="mini">próxima fase (extrato do BB, depois a API Pix)</span></div>`;
+    <b>Pix</b>: <span class="mini">fora da conciliação por enquanto</span></div>`;
 }
 
 function formaDe(p) {
@@ -162,9 +171,9 @@ function desenhar() {
   // pagamento que algum pedido disputa aparece no pedido ("É este"), nao em "sem pedido"
   const disputados = new Set(j.pedidos.flatMap(p => p.candidatos || []));
   const cont = s => j.pedidos.filter(p => p.situacao === s).length;
-  const lista = j.pedidos.filter(p => filtro === "todos" ? true : filtro === "atencao" ? p.situacao !== "pago" : p.situacao === filtro);
+  const lista = j.pedidos.filter(p => filtro === "todos" ? true : filtro === "atencao" ? !["pago", "fora"].includes(p.situacao) : p.situacao === filtro);
   const taxaTxt = t.taxa_esperada ? `<div><span>Taxas cobradas × tabela</span><b>${brl(t.taxa_cobrada)}</b><span>tabela ${brl(t.taxa_esperada)}</span></div>` : "";
-  tela.innerHTML = `
+  tela.innerHTML = abasTopo() + `
     <div class="cx"><div class="linha">
       <div><label>De</label><input type="date" id="de" value="${de}"></div>
       <div><label>Até</label><input type="date" id="ate" value="${ate}"></div>
@@ -175,6 +184,7 @@ function desenhar() {
       <div><span>Divergente</span><b class="${t.divergente ? "erro" : ""}">${brl(t.divergente)}</b><span>${cont("divergente")}</span></div>
       <div><span>Confirmar</span><b>${brl(t.confirmar)}</b><span>${cont("confirmar")}</span></div>
       <div><span>Pendente</span><b>${brl(t.pendente)}</b><span>${cont("pendente")}</span></div>
+      ${t.fora ? `<div><span>Pix (fora)</span><b>${brl(t.fora)}</b><span>${cont("fora")}</span></div>` : ""}
       ${taxaTxt}
     </div>
     ${fontes(j)}
@@ -188,18 +198,21 @@ function desenhar() {
       || `<p class="mini">nenhum pagamento sem pedido no período</p>`}</div>`;
   $("ver").onclick = () => { de = $("de").value || de; ate = $("ate").value || ate; carregar(); };
   $("filtro").onclick = e => { const f = e.target.dataset.f; if (f) { filtro = f; desenhar(); } };
+  ligarAbas();
   tela.onclick = clique;
 }
 
 function pedidoHtml(p, pagPorId, j) {
   let corpo = "";
-  if (p.pagamento) corpo += `<div class="pg">${pagamentoTxt(p.pagamento)}${p.manual ? ` <span class="mini">· casado à mão</span>` : ""}
+  const rb = p.recebimento;
+  const recTxt = rb ? `<br><span class="${rb.atrasadas || rb.divergentes ? "erro" : "mini"}">Recebimento: ${rb.recebidas} de ${rb.de} parcela(s) na conta${rb.atrasadas ? ` · ${rb.atrasadas} atrasada(s)` : ""}${rb.divergentes ? ` · ${rb.divergentes} com valor diferente` : ""}</span>` : "";
+  if (p.pagamento) corpo += `<div class="pg">${pagamentoTxt(p.pagamento)}${p.manual ? ` <span class="mini">· casado à mão</span>` : ""}${recTxt}
      <br><button class="mini-bt sec" data-desc="${esc(p.chave)}|${esc(p.pagamento.id)}">Não é este pagamento</button></div>`;
   for (const id of p.candidatos || []) {
     const g = pagPorId.get(id);
     if (g) corpo += `<div class="pg">${pagamentoTxt(g)}<br><button class="mini-bt" data-casa="${esc(p.chave)}|${esc(g.id)}">É este</button></div>`;
   }
-  if (!p.pagamento && !(p.candidatos || []).length) {
+  if (!p.pagamento && !(p.candidatos || []).length && p.situacao !== "fora") {
     if (abrir === p.chave) {
       // casar a mao: qualquer pagamento sem pedido, os de valor mais perto primeiro
       const op = j.soltos.slice().sort((a, b) => Math.abs(a.valor - p.valor) - Math.abs(b.valor - p.valor)).slice(0, 8);
@@ -207,11 +220,64 @@ function pedidoHtml(p, pagPorId, j) {
                          : `<p class="mini">nenhum pagamento sem pedido para escolher</p>`;
     } else corpo += `<button class="mini-bt sec" data-abrir="${esc(p.chave)}">Casar à mão</button>`;
   }
-  return `<div class="ped"><div class="topo"><div><span class="selo s-${p.situacao}">${SIT[p.situacao]}</span>
+  return `<div class="ped"><div class="topo"><div><span class="selo ${cls(p.situacao)}">${SIT[p.situacao]}</span>
       <b>Pedido ${esc(p.numero)}</b> <span class="mini">· ${dataHora(p.criado_em)} · ${esc(p.usuario || "")}</span>
       <div class="mini">${esc(p.nome)} · ${esc(formaDe(p))}</div></div>
       <div class="v">${p.valor === null || p.valor === undefined ? "?" : brl(p.valor)}</div></div>
     ${p.motivo ? `<div class="motivo ${p.situacao === "divergente" ? "erro" : ""}">${esc(p.motivo)}</div>` : ""}${corpo}</div>`;
+}
+
+function abasTopo() {
+  return `<div class="abas" id="abaTopo" style="margin:0 0 4px">
+    <button data-a="pedidos" aria-pressed="${aba === "pedidos"}">Pedidos × vendas</button>
+    <button data-a="recebimentos" aria-pressed="${aba === "recebimentos"}">Vendas × dinheiro na conta</button></div>`;
+}
+function ligarAbas() {
+  $("abaTopo").onclick = e => { const a = e.target.dataset.a; if (!a || a === aba) return;
+    aba = a; a === "pedidos" ? (dados ? desenhar() : carregar()) : carregarRec(); };
+}
+
+// --- vendas x dinheiro na conta: parcela a parcela (07/12) ---
+let recDe = diaBR(Date.now() - 15 * 86400e3), recAte = diaBR(Date.now() + 30 * 86400e3);
+async function carregarRec() {
+  tela.innerHTML = abasTopo() + `<div class="cx">carregando...</div>`; ligarAbas();
+  const [st, j] = await api(`concilia=recebimentos&de=${recDe}&ate=${recAte}`);
+  if (st === 401) return;
+  if (st !== 200) { tela.innerHTML = abasTopo() + `<div class="cx erro">${esc(j.erro || "erro")}</div>`; return ligarAbas(); }
+  rec = j; desenharRec();
+}
+function desenharRec() {
+  const j = rec, t = j.totais;
+  const lista = j.itens.filter(r => filtroRec === "todos" ? true : filtroRec === "atencao" ? ["atrasado", "divergente", "sem venda"].includes(r.situacao) : r.situacao === filtroRec);
+  const porDia = new Map();
+  for (const r of lista) { const d = r.pago_em && r.situacao !== "a receber" ? r.pago_em : r.previsto_em || r.pago_em; (porDia.get(d) || porDia.set(d, []).get(d)).push(r); }
+  const linha = r => `<div class="ped"><div class="topo"><div><span class="selo ${cls(r.situacao)}">${SIT[r.situacao] || r.situacao}</span>
+      <b>${NOME[r.fonte] || r.fonte}</b> <span class="mini">· parcela ${r.parcela || "?"} de ${r.de || "?"}${r.venda_em ? " · venda de " + dBR(r.venda_em) : ""}${r.venda_valor ? " (" + brl(r.venda_valor) + ")" : ""}${r.nsu ? " · NSU " + esc(r.nsu) : ""}</span>
+      ${r.motivo ? `<div class="motivo ${["atrasado", "divergente", "sem venda"].includes(r.situacao) ? "erro" : ""}">${esc(r.motivo)}</div>` : ""}</div>
+      <div class="v">${r.valor_pago !== null && r.valor_pago !== undefined ? brl(r.valor_pago) : brl(r.valor_previsto)}</div></div></div>`;
+  const vazio = !j.itens.length ? `<p class="mini">${j.pagbank_ligado ? "nenhuma parcela neste período" : "Ainda sem dados: a agenda começa quando o token EDI da PagBank for cadastrado. A Cielo entra na próxima fase."}</p>` : "";
+  tela.innerHTML = abasTopo() + `
+    <div class="cx"><div class="linha">
+      <div><label>De</label><input type="date" id="rde" value="${recDe}"></div>
+      <div><label>Até</label><input type="date" id="rate" value="${recAte}"></div>
+      <div style="flex:0 0 auto"><button id="rver">Ver</button></div></div></div>
+    <div class="tot">
+      <div><span>Previsto no período</span><b>${brl(t.previsto)}</b></div>
+      <div><span>Caiu na conta</span><b class="ok">${brl(t.recebido)}</b></div>
+      <div><span>Atrasado</span><b class="${t.atrasado ? "erro" : ""}">${brl(t.atrasado)}</b></div>
+      <div><span>A receber</span><b>${brl(t.a_receber)}</b></div>
+      <div><span>Valor diferente</span><b class="${t.divergente ? "erro" : ""}">${t.divergente}</b><span>parcela(s)</span></div>
+    </div>
+    <div class="abas" id="frec">
+      ${[["atencao", "Precisa de atenção"], ["atrasado", "Atrasados"], ["divergente", "Valor diferente"], ["a receber", "A receber"], ["recebido", "Recebidos"], ["todos", "Todos"]]
+        .map(([k, n]) => `<button data-f="${k}" aria-pressed="${filtroRec === k}">${n}</button>`).join("")}
+    </div>
+    <div class="cx">${vazio || ([...porDia].map(([d, rs]) => `<div class="dia"><span>${dBR(d)}</span><span>${brl(rs.reduce((s, r) => s + Number((r.valor_pago ?? r.valor_previsto) || 0), 0))}</span></div>${rs.map(linha).join("")}`).join("")
+      || `<p class="mini">nada aqui neste período</p>`)}</div>
+    <p class="mini">PagBank: dinheiro no saldo da conta PagBank, lido do extrato financeiro (chega no dia seguinte). Cielo: próxima fase.</p>`;
+  ligarAbas();
+  $("rver").onclick = () => { recDe = $("rde").value || recDe; recAte = $("rate").value || recAte; carregarRec(); };
+  $("frec").onclick = e => { const f = e.target.dataset.f; if (f) { filtroRec = f; desenharRec(); } };
 }
 
 async function clique(e) {
