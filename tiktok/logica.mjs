@@ -8,11 +8,16 @@
 //   comissão da plataforma = 6%, mas ZERO desde 29/10 (isenção até R$ 17 mil por loja, ver tiktok-sem-comissao);
 //   afiliado é cobrado à parte, só na venda por afiliado (não entra no mínimo);
 //   o frete NÃO sai do vendedor (o TikTok cobre: settlement = venda − fee).
+//   TETO (07/12/2026, 5 vendas da Kobra X a R$ 3.299,10): os 6% da taxa param em R$ 50 por item → taxa R$ 56;
+//   a comissão de 6% da plataforma NÃO tem teto (197,95 = 6% cheio). Item abaixo de R$ 833,33 não muda nada.
+export const TETO_TAXA = 50;
 export const REGRA_PADRAO = {
   imposto: 7, frete: 0,
   comissao: 0,   // comissão da plataforma %: 0 na isenção; ao passar dos R$ 17 mil, pôr 6
   faixas: [{ate: 29.99, com: 6, fixa: 4}, {ate: null, com: 6, fixa: 6}],
+  teto: TETO_TAXA,   // R$ por item na parte % da taxa (regra salva antes de 07/12 não tem: vale o TETO_TAXA)
 };
+const tetoDe = regra => regra.teto ?? TETO_TAXA;
 
 const r2 = x => Math.round(x * 100) / 100;
 // para cima no centavo; o round a 1e-4 de centavo tira o lixo de float (80.0000000001 não vira 80,01)
@@ -24,26 +29,34 @@ export const faixaDe = (preco, faixas) => faixas.find(f => f.ate == null || prec
 // margem de contribuição de um preço de venda (o que o cliente paga na campanha)
 export function conta(preco, custo, regra) {
   const f = faixaDe(preco, regra.faixas), frete = regra.frete || 0, comPct = regra.comissao || 0;
-  const taxa = preco * f.com / 100, comissao = preco * comPct / 100, imposto = preco * regra.imposto / 100;
+  const taxa = Math.min(preco * f.com / 100, tetoDe(regra)), comissao = preco * comPct / 100, imposto = preco * regra.imposto / 100;
   const margem = custo > 0 ? preco - taxa - comissao - f.fixa - imposto - frete - custo : null;
   return {preco, custo, taxa: r2(taxa), comissao: r2(comissao), fixa: f.fixa, imposto: r2(imposto), frete,
           margem: margem == null ? null : r2(margem), margem_pct: margem == null ? null : r2(margem / preco * 100),
           faixa: `${f.com}%${comPct ? ` + ${brl(comPct)}%` : ""} + ${brl(f.fixa)}`};
 }
 
-// Mín. p/ venda: o menor preço que paga custo + taxas + imposto + frete (margem zero), na faixa em que ele cai
-export function minimoVenda(custo, regra) {
+// menor preço com margem >= meta (fração: 0 = margem zero, 0.10 = 10%), na faixa em que ele cai.
+// Com o teto: se a taxa % desse preço passa do teto, a taxa vira R$ fixo e o preço sai da outra conta.
+export function precoMinimo(custo, regra, meta = 0) {
   if (!(custo > 0)) return null;
-  const fs = regra.faixas;
+  const fs = regra.faixas, teto = tetoDe(regra), resto = (regra.imposto + (regra.comissao || 0)) / 100 + meta;
   for (let k = 0; k < fs.length; k++) {
-    const f = fs[k], livre = 1 - (regra.imposto + f.com + (regra.comissao || 0)) / 100;
+    const f = fs[k], livre = 1 - f.com / 100 - resto, fixo = custo + f.fixa + (regra.frete || 0);
     if (livre <= 0) continue;
-    let venda = sobe((custo + f.fixa + (regra.frete || 0)) / livre);
+    let venda = sobe(fixo / livre);
+    if (venda * f.com / 100 > teto && 1 - resto > 0) venda = sobe((fixo + teto) / (1 - resto));
     if (f.ate != null && venda > f.ate) continue;
     if (k > 0 && venda <= fs[k - 1].ate) venda = r2(fs[k - 1].ate + 0.01);   // não cai na faixa de baixo
-    return {...conta(venda, custo, regra), venda};
+    return venda;
   }
   return null;
+}
+
+// Mín. p/ venda: o menor preço que paga custo + taxas + imposto + frete (margem zero)
+export function minimoVenda(custo, regra) {
+  const venda = precoMinimo(custo, regra);
+  return venda == null ? null : {...conta(venda, custo, regra), venda};
 }
 
 // preço da campanha com desconto d% sobre o cheio (o TikTok arredonda no centavo: 110,37 × 0,70 = 77,26, medido)

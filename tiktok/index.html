@@ -189,7 +189,9 @@ function linhas() {
 }
 const tagSit = l => `<span class="tag t-${l.sit}" ${l.outra_campanha ? `title="${esc(l.outra_campanha)}"` : ""}>${NOME[l.sit]}</span>`;
 const contaMin = (l, R) => !l.min ? "sem custo no Tiny" :
-  `Mínimo ${brl(l.min.venda)} = (custo ${brl(l.custo)} + taxa fixa ${brl(l.min.fixa)}${R.frete ? " + frete " + brl(R.frete) : ""}) ÷ (1 − taxa ${l.min.faixa.split("%")[0]}%${R.comissao ? ` − comissão ${R.comissao}%` : ""} − imposto ${R.imposto}%)`;
+  (l.min.taxa >= (R.teto ?? 50) ?   // taxa % no teto: vira R$ fixo na conta
+  `Mínimo ${brl(l.min.venda)} = (custo ${brl(l.custo)} + taxa fixa ${brl(l.min.fixa)} + taxa no teto ${brl(l.min.taxa)}${R.frete ? " + frete " + brl(R.frete) : ""}) ÷ (1${R.comissao ? ` − comissão ${R.comissao}%` : ""} − imposto ${R.imposto}%)` :
+  `Mínimo ${brl(l.min.venda)} = (custo ${brl(l.custo)} + taxa fixa ${brl(l.min.fixa)}${R.frete ? " + frete " + brl(R.frete) : ""}) ÷ (1 − taxa ${l.min.faixa.split("%")[0]}%${R.comissao ? ` − comissão ${R.comissao}%` : ""} − imposto ${R.imposto}%)`);
 const contaMargem = c => !c || c.margem == null ? "" :
   `Venda ${brl(c.preco)} − taxa ${brl(c.taxa)}${c.comissao ? " − comissão " + brl(c.comissao) : ""} − taxa fixa ${brl(c.fixa)} − imposto ${brl(c.imposto)}${c.frete ? " − frete " + brl(c.frete) : ""} − custo ${brl(c.custo)} = ${brl(c.margem)}`;
 
@@ -419,7 +421,7 @@ function telaRegra() {
      <div class="field"><label>Imposto %</label><input id="g_imp" value="${R.imposto}"></div>
      <div class="field"><label>Comissão da plataforma %</label><input id="g_com" value="${R.comissao || 0}"><span class="hint">0 durante a isenção (até R$ 17 mil vendidos na loja). Quando o alerta do WhatsApp ficar 🔴, ponha 6 (foi a comissão cobrada em 27-28/10)</span></div>
      <div class="field"><label>Frete por pedido (R$)</label><input id="g_fre" value="${R.frete || 0}"><span class="hint">0: medido nos pedidos, o frete grátis não sai do vendedor</span></div></div>
-    <h2 style="margin-top:8px">Taxa do TikTok por faixa</h2><div class="sub">Medida em 48 pedidos reais (19/11/2026): 6% + R$ 6 por item; num item de R$ 26 a fixa foi R$ 4 (o limite exato da faixa baixa ainda não foi medido). Deixe "até" vazio na última.</div>
+    <h2 style="margin-top:8px">Taxa do TikTok por faixa</h2><div class="sub">Medida em 48 pedidos reais (19/11/2026): 6% + R$ 6 por item, com os 6% limitados a R$ 50 por item (Kobra X, 07/12/2026: taxa de R$ 56); num item de R$ 26 a fixa foi R$ 4 (o limite exato da faixa baixa ainda não foi medido). Deixe "até" vazio na última.</div>
     <div class="twrap" style="max-width:460px"><table><thead><tr><th>Até (R$)</th><th>Taxa %</th><th>Fixa R$</th></tr></thead><tbody>
     ${R.faixas.map((f, i) => `<tr><td><input class="price" id="f_ate${i}" value="${f.ate ?? ""}" placeholder="sem teto"></td><td><input class="price" id="f_com${i}" value="${f.com}"></td><td><input class="price" id="f_fix${i}" value="${f.fixa}"></td></tr>`).join("")}
     </tbody></table></div>
@@ -442,7 +444,7 @@ function ajuda() {
    <div class="card ajuda"><h2>A conta</h2><ul>
     <li><b>Mín. p/ venda</b> = (custo + taxa fixa + frete) ÷ (1 − taxa do TikTok − comissão − imposto). É a margem de contribuição zero: <b>não</b> inclui custo operacional nem lucro.</li>
     <li><b>Margem de contribuição</b> = preço − taxa − comissão − taxa fixa − imposto − frete − custo. Passe o mouse nos valores para ver a conta.</li>
-    <li>Taxa medida nos pedidos: <b>6% + R$ 6 por item</b>. A <b>comissão</b> está em 0 pela isenção até R$ 17 mil; quando acabar, ponha 6% na aba Taxas.</li>
+    <li>Taxa medida nos pedidos: <b>6% + R$ 6 por item</b>, com os 6% parando em <b>R$ 50 por item</b> (item acima de R$ 833). A <b>comissão</b> está em 0 pela isenção até R$ 17 mil; quando acabar, ponha 6% na aba Taxas.</li>
     <li>Venda por <b>afiliado</b> paga a comissão do afiliado a mais (em média ~7,5% nos pedidos medidos). Ela não entra no mínimo: deixe folga nos produtos que vendem por afiliado.</li></ul></div>
    <div class="card ajuda"><h2>Como o TikTok funciona aqui</h2><ul>
     <li>A campanha do TikTok é <b>desconto direto em % inteiro</b> (30%, 33%…): ele não aceita 30,5%. Por isso o cliente paga o primeiro preço com desconto inteiro que fica <b>igual ou acima</b> do preço mínimo, até 1% do cheio a mais. A coluna <b>Vai ficar</b> mostra o resultado.</li>
