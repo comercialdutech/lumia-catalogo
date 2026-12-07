@@ -315,7 +315,7 @@ async function carregarPix() {
 }
 const SITPIX = {"com pedido": "Com pedido", confirmar: "Confirmar", "sem pedido": "Sem pedido"};
 const CLSPIX = {"com pedido": "s-pago", confirmar: "s-confirmar", "sem pedido": "s-pendente"};
-const pedTxt = p => `<b>Pedido ${esc(p.numero)}</b> · ${esc(p.emp)} · ${dBR(p.data)} · <b>${brl(p.total)}</b> · ${esc(p.cli_nome || "")}${p.situacao_tiny ? ` <span class="mini">· ${esc(p.situacao_tiny)}</span>` : ""}`;
+const pedTxt = p => `<b>Pedido ${esc(p.numero)}</b>${p.cli_cod ? ` · <b>Cliente ${esc(p.cli_cod)}</b>` : ""} · ${esc(p.emp)} · ${dBR(p.data)} · <b>${brl(p.total)}</b> · ${esc(p.cli_nome || "")}${p.situacao_tiny ? ` <span class="mini">· ${esc(p.situacao_tiny)}</span>` : ""}`;
 const docTxt = g => g.pagador_doc ? ` <span class="mini">· ${g.pagador_doc.length === 14 ? "CNPJ " + esc(g.pagador_doc) : "CPF"}</span>` : "";
 function desenharPix() {
   const j = pixD, t = j.totais_pix;
