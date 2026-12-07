@@ -303,13 +303,15 @@ function depositosHtml(j) {
 }
 
 // --- Pix do cliente no BB x pedidos da Loja principal (valor exato, mesmo dia) ---
+const INICIO_PIX = "2026-12-07";   // a conciliacao do Pix comeca aqui
 let pixDe = diaBR(Date.now() - 6 * 86400e3), pixAte = diaBR();
+if (pixDe < INICIO_PIX) pixDe = INICIO_PIX;
 async function carregarPix() {
   tela.innerHTML = abasTopo() + `<div class="cx">carregando...</div>`; ligarAbas();
   const [st, j] = await api(`concilia=pix&de=${pixDe}&ate=${pixAte}`);
   if (st === 401) return;
   if (st !== 200) { tela.innerHTML = abasTopo() + `<div class="cx erro">${esc(j.erro || "erro")}</div>`; return ligarAbas(); }
-  pixD = j; desenharPix();
+  pixDe = j.de || pixDe; pixD = j; desenharPix();
 }
 const SITPIX = {pago: "Pix recebido", confirmar: "Confirmar", "sem pix": "Sem Pix"};
 const CLSPIX = {pago: "s-pago", confirmar: "s-confirmar", "sem pix": "s-pendente"};
@@ -340,7 +342,7 @@ function desenharPix() {
   };
   tela.innerHTML = abasTopo() + `
     <div class="cx"><div class="linha">
-      <div><label>De</label><input type="date" id="pde" value="${pixDe}"></div>
+      <div><label>De</label><input type="date" id="pde" value="${pixDe}" min="${INICIO_PIX}"></div>
       <div><label>Até</label><input type="date" id="pate" value="${pixAte}"></div>
       <div style="flex:0 0 auto"><button id="pver">Ver</button></div></div></div>
     <div class="tot">
@@ -351,7 +353,7 @@ function desenharPix() {
       <div><span>Pix sem pedido</span><b class="${t.pix_sem_pedido ? "erro" : ""}">${brl(t.pix_sem_pedido)}</b><span>${t.n.soltos} de ${t.n.pix} Pix</span></div>
     </div>
     <div class="cx fontes">Extrato do BB (Lumia): ${est} ${bb.ligado ? `<button class="mini-bt sec" id="plerbb">Ler o BB agora</button>` : ""}<br>
-      <span class="mini">Critério: valor exato e mesmo dia. Valor repetido no dia desempata pelo CPF/CNPJ de quem pagou. Pedidos cancelados ficam fora.</span></div>
+      <span class="mini">Conferência a partir de 07/12/2026. Critério: valor exato e mesmo dia. Valor repetido no dia desempata pelo CPF/CNPJ de quem pagou. Pedidos cancelados ficam fora.</span></div>
     <div class="abas" id="fpix">
       ${[["atencao", "Precisa de atenção"], ["sem pix", "Sem Pix"], ["confirmar", "Confirmar"], ["pago", "Pix recebido"], ["todos", "Todos"]]
         .map(([k, n]) => `<button data-f="${k}" aria-pressed="${filtroPix === k}">${n}</button>`).join("")}
