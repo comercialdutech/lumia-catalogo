@@ -198,6 +198,10 @@ async function telaIniciar(msg, erro){
 const nome = s => String(s || "").toLowerCase().split(/\s+/).filter(Boolean)
   .map(p => ["da", "de", "do", "das", "dos", "e"].includes(p) ? p : p[0].toUpperCase() + p.slice(1)).join(" ");
 function desenhaListas(){
+  for (const k of ["dutech", "lumia"]) for (const r of listas[k]) if (!r.plataforma || r.plataforma === "None") {
+    const n = limpa(r.num_venda);  // sem plataforma gravada: descobre pelo formato do nº da venda
+    r.plataforma = /^\d{18}$/.test(n) ? "TikTok" : /^2000\d{12}$/.test(n) ? "Mercado Livre" : /^\d{6}[A-Z0-9]{8}$/.test(n) ? "Shopee" : "";
+  }
   $("listas").innerHTML = ["dutech", "lumia"].map(k => {
     const l = listas[k].slice().reverse().filter(r => (!filtro || r.status === filtro) && (!plat || r.plataforma === plat));
     return `<div class="caixa lista"><div class="lista-topo"><h3>Lista de RMAs – ${k.toUpperCase()}</h3><small>${l.length} item(ns)</small></div>
@@ -208,7 +212,7 @@ function desenhaListas(){
       <td><span class="selo ${String(r.status || "").toLowerCase().replace(/\s/g, "-").replace("á", "a")}">${esc(r.status || "-")}</span></td>
       <td>${ml ? `<a class="ver-ml" target="_blank" rel="noopener" href="https://vendedores.mercadolivre.com.br/vendas/${esc(v)}/detalhe">Ver no ML</a>` : r.plataforma === "TikTok" ? `<a class="ver-ml tk" target="_blank" rel="noopener" href="https://seller-br.tiktok.com/order/detail?order_no=${esc(v)}&shop_region=BR">Ver no TK</a>` : r.plataforma === "Shopee" ? `<a class="ver-ml sh" target="_blank" rel="noopener" href="https://seller.shopee.com.br/portal/sale/order" title="Copia o ID do pedido: cole na busca (Ctrl+V)" onclick="navigator.clipboard.writeText('${esc(v)}')">Ver na SH</a>` : ""}</td>
       <td><a class="venda" onclick="editar('${k}', ${r.n})">${esc(v)}</a><button class="copiar" title="Copiar" onclick="copiar(this, '${esc(v)}')">${COPIA}</button></td>
-      <td><span class="ponto ${r.plataforma === "Shopee" ? "shopee" : ""}"></span>${esc(r.plataforma)}</td>
+      <td>${r.plataforma ? `<span class="ver-ml ${{Shopee: "sh", TikTok: "tk"}[r.plataforma] || ""}">${esc(r.plataforma)}</span>` : ""}</td>
       <td>${esc(nome(r.cliente))}</td><td>${esc(r.sku)}<br><small class="cinza">${esc(r.produto || "")}</small></td>
       <td class="num">${reais(r.valor_venda)}</td><td class="num">${reais(r.custo_devolucao)}</td>
       <td class="status-ml" ${analise ? `data-venda="${esc(v)}"` : ""}>${esc(r.motivo || "")}</td></tr>`; }).join("")}
