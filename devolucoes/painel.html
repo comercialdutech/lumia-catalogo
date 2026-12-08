@@ -13,7 +13,7 @@
     --paper:#f7f6f3;
     --panel:#FFFFFF;
     --ink:#000000;
-    --brand:#FFD100;
+    --brand:#4B5563;
     --muted:#716C62;
     --border:#E1DDD3;
     --accent:#D64E1F;
@@ -51,7 +51,7 @@
   header.top .brand{display:flex; align-items:center; gap:14px;}
   .brand .mark{
     width:40px;height:40px;border-radius:8px;
-    background:var(--brand); color:var(--ink);
+    background:var(--brand); color:#fff;
     display:flex;align-items:center;justify-content:center;
     font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px;
     letter-spacing:-0.5px;
@@ -65,7 +65,7 @@
     cursor:pointer; font-family:inherit; transition:all .15s ease;
     display:flex; align-items:center; gap:7px;
   }
-  .btn:hover{border-color:var(--ink); background:var(--brand);}
+  .btn:hover{border-color:var(--ink); background:var(--neutral-soft);}
   .status-pill{
     font-size:11.5px; color:var(--muted); background:var(--neutral-soft);
     padding:5px 10px; border-radius:20px; font-weight:600;
@@ -402,7 +402,7 @@
 const EMP = new URLSearchParams(location.search).get("emp") === "lumia" ? "lumia" : "dutech";
 document.getElementById("empNome").textContent = EMP.toUpperCase();
 document.getElementById("nav-" + EMP).className = "ativo";
-document.getElementById("fatRegra").textContent = EMP === "dutech" ? "pedidos entregues do Mercado Livre e Shopee" : "pedidos enviados e entregues do Mercado Livre";
+document.getElementById("fatRegra").textContent = EMP === "dutech" ? "pedidos entregues do Mercado Livre, Shopee e TikTok" : "pedidos enviados e entregues do Mercado Livre, Shopee e TikTok";
 (async () => {
   let j;
   try {
@@ -614,11 +614,12 @@ function countBy(rows, key){
   return m;
 }
 
-const PALETTE = ['#FFD100','#000000','#8A8579','#E6A800','#4D4D4D','#FFE680','#B3B3B3','#806800'];
+const PALETTE = ['#374151','#9CA3AF','#6B7280','#D1D5DB','#1F2937','#B8BDC6','#4B5563','#E5E7EB'];
 
 const PLATFORM_COLORS = {
   'Mercado Livre': '#ffe600',
   'Shopee': '#f7472e',
+  'TikTok': '#000000',
 };
 function platformColor(name){
   return PLATFORM_COLORS[name] || '#8A8579';
@@ -693,7 +694,7 @@ function renderCharts(rows){
     data:{
       labels: months,
       datasets:[
-        {type:'bar', label:'RMAs', data: months.map(m=>monthMap[m].count), backgroundColor:'#FFD100', borderRadius:5, yAxisID:'y'},
+        {type:'bar', label:'RMAs', data: months.map(m=>monthMap[m].count), backgroundColor:'#9CA3AF', borderRadius:5, yAxisID:'y'},
         {type:'line', label:'Prejuízo (R$)', data: months.map(m=>monthMap[m].prejuizo), borderColor:'#D64E1F', backgroundColor:'#D64E1F', tension:.3, yAxisID:'y1', pointRadius:3}
       ]
     },
@@ -744,7 +745,7 @@ function renderCharts(rows){
     skuMap[key] = (skuMap[key]||0)+1;
   });
   const topSkus = Object.entries(skuMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  barChart('chartSku', topSkus.map(s=>s[0]), topSkus.map(s=>s[1]), {horizontal:true, colors:'#000000'});
+  barChart('chartSku', topSkus.map(s=>s[0]), topSkus.map(s=>s[1]), {horizontal:true, colors:'#4B5563'});
 
   const withDias = rows.filter(r=>r.dias !== null && r.dias !== undefined);
   const invalidos = rows.filter(r=>r.dataInvalida);
