@@ -574,7 +574,7 @@ function renderKPIs(rows){
     {tag:'Prejuízo total', info:'Soma do impacto negativo: valor da venda perdido quando o produto foi descartado, mais o custo do frete de devolução, quando houve.', val: fmtBRL(prejuizoTotal), sub: `${prejuizoRows.length} de ${total} devoluções deram prejuízo`, cls:'accent'},
     {tag:'Ganho retido', info:'Soma do valor de venda mantido quando a plataforma libera o dinheiro da venda para vocês (RMA não gerou prejuízo — a receita continua sendo sua).', val: fmtBRL(ganhoTotal), sub: `${ganhoRows.length} RMA(s)`, cls:'success'},
     {tag:'Neutro (0x0)', info:'RMAs onde o custo do produto foi reembolsado pela plataforma, ou o produto voltou ao estoque/uso interno sem custo de frete — não gerou prejuízo nem ganho.', val: neutroRows.length, sub:'RMA(s) sem impacto financeiro', cls:'neutral'},
-    {tag:'Em aberto', info:'RMAs que ainda não têm uma resolução definida pela plataforma — não entram na conta de prejuízo/ganho até serem concluídos.', val: abertoRows.length, sub: abertoRows.length && abertoRows.length <= 6 ? 'Sem resolução: ' + abertoRows.map(r=>r.rma).join(', ') : 'RMA(s) sem resolução preenchida', cls:'pending'},
+    {tag:'Em aberto', info:'RMAs que ainda não têm uma resolução definida pela plataforma — não entram na conta de prejuízo/ganho até serem concluídos.', val: abertoRows.length, sub: !abertoRows.length ? 'Nenhum RMA sem resolução' : abertoRows.length <= 4 ? abertoRows.map(r=>`${r.rma} · venda ${r.num_venda}`).join('<br>') : 'RMA(s) sem resolução — filtre por Classificação: Em aberto', cls:'pending'},
   ];
 
   document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
