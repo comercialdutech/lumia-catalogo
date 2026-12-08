@@ -13,12 +13,12 @@
     --paper:#f7f6f3;
     --panel:#FFFFFF;
     --ink:#000000;
-    --brand:#4B5563;
+    --brand:#57534E;
     --muted:#716C62;
     --border:#E1DDD3;
     --accent:#D64E1F;
     --accent-soft:#FBE7DD;
-    --success:#1E7A5C;
+    --success:#35A27C;
     --success-soft:#DEEFE7;
     --neutral:#8A8579;
     --neutral-soft:#ECEAE4;
@@ -570,11 +570,11 @@ function renderKPIs(rows){
   const kpis = [
     {tag:'RMAs no filtro', info:'Total de devoluções que atendem aos filtros ativos, com a divisão por status.', val: total, cls:'',
       mini: `<span><b>${aprovados}</b> aprovados</span><span><b>${recusados}</b> recusados</span><span><b>${emAnalise}</b> em análise</span>`},
-    {tag:'Faturamento das devoluções', info:'Soma do valor de venda de todos os RMAs no filtro, independente do status ou resultado.', val: fmtBRL(faturamento), sub:`${total} RMA(s) somado(s)`, cls:''},
-    {tag:'Prejuízo total', info:'Soma do impacto negativo: valor da venda perdido quando o produto foi descartado, mais o custo do frete de devolução, quando houve.', val: fmtBRL(prejuizoTotal), sub: `${prejuizoRows.length} RMA(s) · ${pctPrejFaturamento.toFixed(2)}% do faturamento das devoluções`, cls:'accent'},
+    {tag:'Valor das vendas devolvidas', info:'Soma do valor de venda de todos os RMAs no filtro, independente do status ou resultado.', val: fmtBRL(faturamento), sub:`${total} RMA(s) somado(s)`, cls:''},
+    {tag:'Prejuízo total', info:'Soma do impacto negativo: valor da venda perdido quando o produto foi descartado, mais o custo do frete de devolução, quando houve.', val: fmtBRL(prejuizoTotal), sub: `${prejuizoRows.length} de ${total} devoluções deram prejuízo`, cls:'accent'},
     {tag:'Ganho retido', info:'Soma do valor de venda mantido quando a plataforma libera o dinheiro da venda para vocês (RMA não gerou prejuízo — a receita continua sendo sua).', val: fmtBRL(ganhoTotal), sub: `${ganhoRows.length} RMA(s)`, cls:'success'},
     {tag:'Neutro (0x0)', info:'RMAs onde o custo do produto foi reembolsado pela plataforma, ou o produto voltou ao estoque/uso interno sem custo de frete — não gerou prejuízo nem ganho.', val: neutroRows.length, sub:'RMA(s) sem impacto financeiro', cls:'neutral'},
-    {tag:'Em aberto', info:'RMAs que ainda não têm uma resolução definida pela plataforma — não entram na conta de prejuízo/ganho até serem concluídos.', val: abertoRows.length, sub:'RMA(s) aguardando resolução', cls:'pending'},
+    {tag:'Em aberto', info:'RMAs que ainda não têm uma resolução definida pela plataforma — não entram na conta de prejuízo/ganho até serem concluídos.', val: abertoRows.length, sub: abertoRows.length && abertoRows.length <= 6 ? 'Sem resolução: ' + abertoRows.map(r=>r.rma).join(', ') : 'RMA(s) sem resolução preenchida', cls:'pending'},
   ];
 
   document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
@@ -601,7 +601,7 @@ function updateErpCalc(prejuizoTotal){
     return;
   }
   const pct = (prejuizoTotal/erpVal*100);
-  el.textContent = `Prejuízo = ${pct.toFixed(2)}% do faturamento total informado (${fmtBRL(prejuizoTotal)} / ${fmtBRL(erpVal)})`;
+  el.textContent = `O prejuízo com devoluções é ${pct.toFixed(2).replace('.', ',')}% de tudo que foi vendido (${fmtBRL(prejuizoTotal)} de ${fmtBRL(erpVal)})`;
   el.style.color = 'var(--accent)';
 }
 
@@ -614,7 +614,7 @@ function countBy(rows, key){
   return m;
 }
 
-const PALETTE = ['#374151','#9CA3AF','#6B7280','#D1D5DB','#1F2937','#B8BDC6','#4B5563','#E5E7EB'];
+const PALETTE = ['#44403C','#A8A29E','#78716C','#D6D3D1','#292524','#BDB7B1','#57534E','#E7E5E4'];
 
 const PLATFORM_COLORS = {
   'Mercado Livre': '#ffe600',
@@ -634,7 +634,7 @@ function barChart(id, labels, data, opts={}){
   const ctx = document.getElementById(id).getContext('2d');
   state.charts[id] = new Chart(ctx, {
     type: 'bar',
-    data: { labels, datasets:[{ data, backgroundColor: opts.colors || PALETTE, borderRadius:5, barThickness: opts.thick||undefined }]},
+    data: { labels, datasets:[{ data, backgroundColor: opts.colors || '#78716C', borderRadius:5, barThickness: opts.thick||undefined }]},
     options: {
       indexAxis: opts.horizontal ? 'y' : 'x',
       responsive:true, maintainAspectRatio:false,
@@ -669,14 +669,14 @@ function renderCharts(rows){
 
   const statusCount = countBy(rows,'status');
   doughnutChart('chartStatus', Object.keys(statusCount), Object.values(statusCount),
-    Object.keys(statusCount).map(s=> /aprovado/i.test(s)?'#1E7A5C': /recusado/i.test(s)?'#D64E1F':'#B8860B'));
+    Object.keys(statusCount).map(s=> /aprovado/i.test(s)?'#35A27C': /recusado/i.test(s)?'#D64E1F':'#B8860B'));
 
   const destinoCount = countBy(rows,'destino');
   doughnutChart('chartDestino', Object.keys(destinoCount), Object.values(destinoCount), PALETTE);
 
   const classeCount = countBy(rows,'classe');
   doughnutChart('chartClassificacao', Object.keys(classeCount), Object.values(classeCount),
-    Object.keys(classeCount).map(c=> c==='Prejuízo'?'#D64E1F': c==='Ganho'?'#1E7A5C': c==='Neutro'?'#8A8579':'#B8860B'));
+    Object.keys(classeCount).map(c=> c==='Prejuízo'?'#D64E1F': c==='Ganho'?'#35A27C': c==='Neutro'?'#8A8579':'#B8860B'));
 
   const monthMap = {};
   rows.forEach(r=>{
@@ -694,7 +694,7 @@ function renderCharts(rows){
     data:{
       labels: months,
       datasets:[
-        {type:'bar', label:'RMAs', data: months.map(m=>monthMap[m].count), backgroundColor:'#9CA3AF', borderRadius:5, yAxisID:'y'},
+        {type:'bar', label:'RMAs', data: months.map(m=>monthMap[m].count), backgroundColor:'#A8A29E', borderRadius:5, yAxisID:'y'},
         {type:'line', label:'Prejuízo (R$)', data: months.map(m=>monthMap[m].prejuizo), borderColor:'#D64E1F', backgroundColor:'#D64E1F', tension:.3, yAxisID:'y1', pointRadius:3}
       ]
     },
@@ -726,7 +726,7 @@ function renderCharts(rows){
       labels: plats,
       datasets:[
         {label:'Prejuízo', data: plats.map(p=>platMap[p].prejuizo), backgroundColor:'#D64E1F', borderRadius:5},
-        {label:'Ganho', data: plats.map(p=>platMap[p].ganho), backgroundColor:'#1E7A5C', borderRadius:5}
+        {label:'Ganho', data: plats.map(p=>platMap[p].ganho), backgroundColor:'#35A27C', borderRadius:5}
       ]
     },
     options:{
@@ -745,7 +745,7 @@ function renderCharts(rows){
     skuMap[key] = (skuMap[key]||0)+1;
   });
   const topSkus = Object.entries(skuMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  barChart('chartSku', topSkus.map(s=>s[0]), topSkus.map(s=>s[1]), {horizontal:true, colors:'#4B5563'});
+  barChart('chartSku', topSkus.map(s=>s[0]), topSkus.map(s=>s[1]), {horizontal:true, colors:'#78716C'});
 
   const withDias = rows.filter(r=>r.dias !== null && r.dias !== undefined);
   const invalidos = rows.filter(r=>r.dataInvalida);
@@ -762,8 +762,7 @@ function renderCharts(rows){
     tooltipCb: (ctx)=> `${ctx.label}: ${ctx.parsed.x ?? ctx.parsed.y} dia(s) em média`
   });
   document.getElementById('tempoNote').textContent = invalidos.length
-    ? `Ignorado(s) por data inconsistente na planilha: ${invalidos.map(r=>r.rma).join(', ')}.`
-    : '';
+    ? '' : '';
 }
 
 function renderTable(rows){
