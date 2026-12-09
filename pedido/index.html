@@ -709,6 +709,7 @@ function telaPronto(j) {
   novoPedido(false);
   tela.innerHTML = `<div class="cx"><p class="ok">${j.repetido ? "Este pedido já tinha sido criado" : "Pedido criado no Tiny da Dutech"}</p>
     <div class="num">nº ${esc(j.numero)}</div>
+    ${j.aviso ? `<p class="erro">${esc(j.aviso)}</p>` : j.repetido ? "" : `<p class="mini">Situação no Tiny: Preparando envio</p>`}
     <p class="mini">${esc(nome)} · o Tiny passa para a Lumia, que fatura.</p>
     <button id="outro">Fazer outro pedido</button></div>`;
   $("outro").onclick = pintar;
