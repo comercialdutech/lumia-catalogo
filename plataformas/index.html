@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadastro × Plataformas</title>
+<meta name="theme-color" content="#F4F4F5">
+<link rel="stylesheet" href="../tema.css">
+<script src="../tema.js"></script>
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="../app/icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Cadastro × Plataformas (09/12/2026; veio do artifact de 23/11). Planilha de conferência: cartões por canal,
+   filtros, grade com caixas OK/P/X editáveis (arco = mudado aqui) e observação. Dados: worker "plataformas"
+   pelo repasse /plataformas/ do hub. Botão Sincronizar relê Tiny, ML, Shopee e TikTok. */
+:root{
+  --bg:#f6f6f2; --cx:#ffffff; --linha:#e3e2da; --txt:#1b1b18; --sub:#6b6a60; --cab:#1b1b18; --cab-txt:#ffd100; --cab-sel:#2a2a26;
+  --ok-bg:#dcefd8; --ok:#1f6b24; --pa-bg:#fbecc4; --pa:#8a5a00; --no-bg:#f8d7d5; --no:#b3261e; --zebra:#fafaf6; --foco:#e0b800; --arco:#2456d6;
+  --f-tit:"Space Grotesk",system-ui,sans-serif; --f-txt:"Inter",system-ui,sans-serif; --f-num:"JetBrains Mono",ui-monospace,monospace;
+}
+:root[data-theme=escuro]{
+  --bg:#121210; --cx:#1b1b18; --linha:#2f2e29; --txt:#ecebe4; --sub:#9c9b90; --cab:#000; --cab-txt:#ffd100; --cab-sel:#2a2a26;
+  --ok-bg:#1c3a1e; --ok:#8fd694; --pa-bg:#3d2f0c; --pa:#f3c35a; --no-bg:#43191a; --no:#f19a94; --zebra:#171715; --foco:#ffd100; --arco:#7ea2ff; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--f-txt);font-size:14px}
+.pg{padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.volta{color:var(--sub);text-decoration:none;font-size:13px}
+.topo .esp{flex:1}
+h1{font-family:var(--f-tit);font-size:1.6rem;margin:0;text-wrap:balance}
+.sub{color:var(--sub);margin:2px 0 0;font-size:.85rem}
+.cabeca{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.sinc{display:flex;flex-direction:column;gap:6px;align-items:flex-end;min-width:240px}
+.sinc button{font:inherit;font-weight:600;padding:10px 18px;border-radius:8px;border:0;background:var(--cab);color:var(--cab-txt);cursor:pointer;min-height:44px}
+.sinc button:disabled{opacity:.6;cursor:wait}
+.sinc .prog{width:100%;height:6px;border-radius:3px;background:var(--linha);overflow:hidden}
+.sinc .prog i{display:block;height:100%;width:0;background:var(--foco);transition:width .3s}
+.sinc .msg{font-size:.8rem;color:var(--sub);text-align:right}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cartao{background:var(--cx);border:1px solid var(--linha);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.cartao:hover,.cartao:focus-visible{border-color:var(--foco);outline:none}
+.cartao b{font-family:var(--f-tit);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.cartao .n{font-family:var(--f-num);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.cartao .n small{font-size:.7em;color:var(--sub)}
+.cartao .falta{color:var(--no);font-size:.8rem}
+.barra{height:5px;border-radius:3px;background:var(--no-bg);overflow:hidden}.barra i{display:block;height:100%;background:var(--ok)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filtros input[type=search],.filtros select{font:inherit;padding:7px 10px;border:1px solid var(--linha);border-radius:6px;background:var(--cx);color:var(--txt)}
+.filtros input[type=search]{flex:1 1 220px;min-width:0}
+.filtros label{display:flex;gap:6px;align-items:center;color:var(--sub);font-size:.85rem}
+.cont{color:var(--sub);font-size:.85rem;margin-left:auto}
+button.lp{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--linha);background:var(--cx);color:var(--txt);cursor:pointer}
+button.lp:focus-visible,input:focus-visible,select:focus-visible,.sinc button:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+.tab{overflow:auto;border:1px solid var(--linha);border-radius:6px;background:var(--cx);max-height:72vh}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+th{position:sticky;top:0;background:var(--cab);color:var(--cab-txt);font-family:var(--f-tit);font-weight:500;padding:7px 8px;text-align:left;white-space:nowrap;z-index:1;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;vertical-align:top}
+th.ch{text-align:center;width:70px}
+th select{display:block;margin-top:4px;font:inherit;font-size:.7rem;text-transform:none;letter-spacing:0;background:var(--cab-sel);color:#fff;border:0;border-radius:3px;padding:2px;width:100%}
+td{padding:4px 8px;border-bottom:1px solid var(--linha);border-right:1px solid var(--linha);white-space:nowrap}
+tr:nth-child(even) td{background:var(--zebra)}
+td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:center;color:var(--sub)}
+td.nome{white-space:normal;min-width:260px}
+td.c{text-align:center;font-weight:600;font-family:var(--f-num);font-size:.78rem;padding:2px}
+td.c select{appearance:none;-webkit-appearance:none;width:100%;border:2px solid transparent;border-radius:4px;padding:3px 0;text-align:center;text-align-last:center;font:inherit;font-weight:600;cursor:pointer}
+td.c select.ok,.leg .ok{background:var(--ok-bg);color:var(--ok)}
+td.c select.pa,.leg .pa{background:var(--pa-bg);color:var(--pa)}
+td.c select.no,.leg .no{background:var(--no-bg);color:var(--no)}
+td.c select.mod,.leg .mod{border-color:var(--arco);border-radius:999px;box-shadow:0 0 0 1px var(--arco)}
+.aviso{font-size:.85rem;color:var(--pa);margin:0}
+td.obs{min-width:240px;padding:2px 4px}
+td.obs input{width:100%;border:1px solid var(--linha);background:var(--cx);color:var(--txt);font:inherit;font-size:.8rem;padding:4px 6px;border-radius:4px}
+td.obs input.tem{border-color:var(--arco)}
+tr.inativo td.nome{color:var(--sub);text-decoration:line-through}
+.leg{display:flex;flex-wrap:wrap;gap:14px;color:var(--sub);font-size:.8rem}
+.leg i{display:inline-block;width:28px;text-align:center;font-style:normal;font-weight:600;border-radius:3px;margin-right:4px;font-family:var(--f-num)}
+.orf{font-size:.85rem;color:var(--sub);margin:0}.orf code{font-family:var(--f-num);color:var(--txt)}
+.login{max-width:360px;margin:60px auto;background:var(--cx);border:1px solid var(--linha);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.login h2{margin:0;font-family:var(--f-tit)}
+.login input{width:100%;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;font:inherit;font-size:16px;background:var(--bg);color:var(--txt)}
+.login button{font:inherit;font-weight:600;padding:11px;border-radius:8px;border:0;background:var(--cab);color:var(--cab-txt);cursor:pointer}
+.login .erro{color:var(--no);font-size:.85rem;margin:0}
+</style></head><body>
+<div class="pg">
+  <div class="topo"><a class="volta" href="../ecommerce/">‹ E-commerce</a><span class="esp"></span><button class="tema-bt" data-tema-botao></button></div>
+  <div id="app" hidden>
+    <div class="cabeca">
+      <header>
+        <h1>Cadastro × Plataformas</h1>
+        <p class="sub">Cada SKU do Tiny da Dutech e onde ele está anunciado · leitura de <span id="gerado">—</span></p>
+      </header>
+      <div class="sinc">
+        <button id="sincBt" type="button">Sincronizar</button>
+        <div class="prog" id="prog" hidden><i id="progI"></i></div>
+        <div class="msg" id="sincMsg">Relê o Tiny, o ML Dutech, o ML Lumia, a Shopee e o TikTok (~1 min)</div>
+      </div>
+    </div>
+    <section class="resumo" id="resumo" style="margin-top:14px"></section>
+    <div class="filtros" style="margin-top:14px">
+      <input id="busca" type="search" placeholder="Buscar SKU, produto ou observação…" aria-label="Buscar">
+      <select id="sufixo" aria-label="Sufixo"><option value="">Todos os sufixos</option></select>
+      <label><input id="soAtivos" type="checkbox" checked> só ativos no Tiny</label>
+      <label><input id="soMod" type="checkbox"> só modificados ou com observação (<span id="nMod">0</span>)</label>
+      <button class="lp" id="limpar" type="button">Limpar filtros</button>
+      <span class="cont" id="cont"></span>
+    </div>
+    <div class="leg" style="margin-top:10px">
+      <span><i class="ok">OK</i>anunciado e ativo</span>
+      <span><i class="pa">P</i>anúncio pausado</span>
+      <span><i class="no">X</i>sem anúncio</span>
+      <span><i class="ok mod">OK</i>marcado aqui, ainda não visto na plataforma (some ao sincronizar quando a plataforma confirmar)</span>
+    </div>
+    <p class="aviso" id="aviso" hidden style="margin-top:10px"></p>
+    <div class="tab" style="margin-top:10px"><table>
+      <thead><tr id="cab"></tr></thead>
+      <tbody id="corpo"></tbody>
+    </table></div>
+    <p class="orf" id="orfaos" style="margin-top:10px"></p>
+  </div>
+  <div id="entrar" hidden></div>
+</div>
+<script>
+{
+const PROXY = "https://estoque-olist.dutech.workers.dev/plataformas";
+const cab = () => ({authorization: `Bearer ${localStorage.usuario || ""}:${localStorage.senha || ""}`, "content-type": "application/json"});
+const $ = id => document.getElementById(id);
+const CANAIS = [["olist","Olist"],["MLD","ML Dutech"],["MLL","ML Lumia"],["SH","Shopee"],["TK","TikTok"]];
+const ROT = {ok:"OK", pa:"P", no:"X"};
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const avisar = t => { $("aviso").textContent = t; $("aviso").hidden = !t; };
+
+class Login extends Error {}
+async function api(rota, corpo) {
+  const r = await fetch(PROXY + rota, corpo === undefined ? {headers: cab(), cache: "no-store"}
+                                                         : {method: "POST", headers: cab(), body: JSON.stringify(corpo)});
+  if (r.status === 401) throw new Login("Usuário ou senha errados (precisa ser da equipe).");
+  if (r.status === 403) throw new Login("Seu usuário não tem acesso a esta tela (precisa do acesso de logística).");
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro || "erro " + r.status);
+  return j;
+}
+function telaLogin(msg) {
+  $("app").hidden = true; const e = $("entrar"); e.hidden = false;
+  e.innerHTML = `<form class="login" id="fLogin"><h2>Entrar</h2><p class="sub">Mesmo usuário e senha do hub (equipe).</p>
+    <input id="u" autocomplete="username" placeholder="Usuário" aria-label="Usuário">
+    <input id="s" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha">
+    <button>Entrar</button><p class="erro" id="lErro"></p></form>`;
+  $("lErro").textContent = msg || "";
+  $("u").value = localStorage.usuario || "";
+  $("fLogin").onsubmit = ev => { ev.preventDefault(); localStorage.usuario = $("u").value.trim(); localStorage.senha = $("s").value; carregar(); };
+}
+
+let D = null, porSku = {}, mud = {}, obs = {};
+const filtroCanal = {};
+function situacao(l, k) {
+  if (k === "olist") return {s: l.olist === "ativo" ? "ok" : "no", n: 1};
+  const v = l[k]; if (!v.length) return {s: "no", n: 0};
+  return {s: v.includes("ativo") ? "ok" : "pa", n: v.length};
+}
+const atual = (l, k) => (mud[l.sku + "__" + k] || {}).para || l.orig[k].s;
+const mudou = (l, k) => atual(l, k) !== l.orig[k].s;
+
+function usar(j) {
+  if (!j.leitura) { D = {gerado: "nunca", linhas: [], orfaos: []}; avisar("Ainda não há leitura: clique em Sincronizar."); }
+  else D = j.leitura;
+  D.linhas.forEach(l => { const i = l.sku.indexOf("-"); l.pre = i < 0 ? l.sku : l.sku.slice(0, i); l.suf = i < 0 ? "" : l.sku.slice(i + 1);
+    l.orig = {}; CANAIS.forEach(([k]) => l.orig[k] = situacao(l, k)); });
+  porSku = Object.fromEntries(D.linhas.map(l => [l.sku, l]));
+  mud = {}; (j.mudancas || []).forEach(m => { if (porSku[m.sku] && ROT[m.para]) mud[m.id] = m; });
+  obs = {}; (j.obs || []).forEach(o => { if (porSku[o.sku]) obs[o.sku] = o; });
+  $("gerado").textContent = D.gerado;
+  const sel = $("sufixo"), atualSuf = sel.value;
+  sel.length = 1;
+  [...new Set(D.linhas.map(l => l.suf))].sort((a, b) => ((+a || 1e9) - (+b || 1e9)) || a.localeCompare(b)).forEach(s => sel.add(new Option(s || "(sem)", s)));
+  sel.value = atualSuf;
+  const nomes = Object.fromEntries(CANAIS);
+  $("orfaos").innerHTML = D.orfaos.length ? "Anúncios com SKU que não existe no Tiny da Dutech: " +
+    D.orfaos.map(o => `<code>${esc(o.sku)}</code> (${esc(nomes[o.canal] || o.canal)})`).join(", ") + "." : "";
+  resumo(); desenha();
+  if (j.sinc && j.sinc.andando) acompanhar();
+}
+
+const tCab = $("cab");
+tCab.innerHTML = "<th>Prefixo</th><th>Sufixo</th><th>SKU</th><th>Produto</th><th title='Estoque Geral + Full'>Est.</th>" +
+  CANAIS.map(([k, n]) => `<th class="ch">${n}<select id="f-${k}" data-k="${k}" aria-label="Filtrar ${n}"><option value="">todos</option><option value="ok">OK</option><option value="pa">P</option><option value="no">X</option><option value="nok">P ou X</option></select></th>`).join("") + "<th>Observação / justificativa</th>";
+const selCanais = [...tCab.querySelectorAll("select")];
+selCanais.forEach(s => s.onchange = () => { filtroCanal[s.dataset.k] = s.value; desenha(); });
+const soAtivos = $("soAtivos"), soMod = $("soMod"), busca = $("busca");
+const base = () => D.linhas.filter(l => !soAtivos.checked || atual(l, "olist") === "ok");
+
+function resumo() {
+  const b = base(), el = $("resumo");
+  el.innerHTML = CANAIS.slice(1).map(([k, n]) => {
+    const ok = b.filter(l => atual(l, k) === "ok").length, pa = b.filter(l => atual(l, k) === "pa").length, no = b.length - ok - pa;
+    return `<button class="cartao" data-k="${k}" title="Mostrar só os que faltam em ${n}"><b>${n}</b><span class="n">${ok}<small> / ${b.length}</small></span><span class="barra"><i style="width:${b.length ? ok / b.length * 100 : 0}%"></i></span><span class="falta">${no} sem anúncio${pa ? ` · ${pa} pausado${pa > 1 ? "s" : ""}` : ""}</span></button>`;
+  }).join("");
+  el.querySelectorAll(".cartao").forEach(c => c.onclick = () => {
+    selCanais.forEach(s => { s.value = s.dataset.k === c.dataset.k ? "nok" : ""; filtroCanal[s.dataset.k] = s.value; });
+    desenha();
+  });
+  $("nMod").textContent = D.linhas.filter(l => obs[l.sku] || CANAIS.some(([k]) => mudou(l, k))).length;
+}
+function caixa(l, k) {
+  const s = atual(l, k), o = l.orig[k], m = s !== o.s, x = mud[l.sku + "__" + k];
+  const dica = (m ? `Na leitura de ${D.gerado} estava ${ROT[o.s]}; marcado ${ROT[s]}${x && x.por ? " por " + x.por : ""}` : "") + (o.n > 1 ? `${m ? " · " : ""}${o.n} anúncios com este SKU` : "");
+  return `<td class="c"><select class="${s}${m ? " mod" : ""}" data-sku="${esc(l.sku)}" data-k="${k}" aria-label="${esc(l.sku)} ${k}"${dica ? ` title="${esc(dica)}"` : ""}>` +
+    ["ok","pa","no"].map(v => `<option value="${v}"${v === s ? " selected" : ""}>${ROT[v]}${v === o.s && o.n > 1 ? "×" + o.n : ""}</option>`).join("") + "</select></td>";
+}
+function campoObs(l) {
+  const o = obs[l.sku], t = (o || {}).texto || "";
+  return `<td class="obs"><input type="text" class="ob${t ? " tem" : ""}" data-sku="${esc(l.sku)}" value="${esc(t)}" maxlength="500" placeholder="observação…" aria-label="Observação ${esc(l.sku)}"${o && o.por ? ` title="${esc("por " + o.por)}"` : ""}></td>`;
+}
+function desenha() {
+  const q = busca.value.trim().toLowerCase(), suf = $("sufixo").value;
+  const L = base().filter(l => (!q || l.sku.toLowerCase().includes(q) || l.nome.toLowerCase().includes(q) || ((obs[l.sku] || {}).texto || "").toLowerCase().includes(q)) && (!suf || l.suf === suf) &&
+    (!soMod.checked || CANAIS.some(([k]) => mudou(l, k)) || obs[l.sku]) &&
+    CANAIS.every(([k]) => { const f = filtroCanal[k]; if (!f) return true; const s = atual(l, k); return f === "nok" ? s !== "ok" : s === f; }));
+  $("corpo").innerHTML = L.map(l => `<tr class="${atual(l, "olist") === "ok" ? "" : "inativo"}"><td class="num">${esc(l.pre)}</td><td class="num">${esc(l.suf)}</td><td class="num">${esc(l.sku)}</td><td class="nome">${esc(l.nome)}</td><td class="num">${Math.round((l.est || 0) + (l.full || 0))}</td>` +
+    CANAIS.map(([k]) => caixa(l, k)).join("") + campoObs(l) + "</tr>").join("");
+  $("cont").textContent = `${L.length} de ${base().length} SKUs`;
+}
+const emEdicao = () => { const a = document.activeElement; return !!(a && a.closest && a.closest("[data-sku]")); };
+
+$("corpo").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input.ob")) e.target.blur(); });
+$("corpo").addEventListener("change", async e => {
+  if (e.target.matches("input.ob")) {
+    const inp = e.target, sku = inp.dataset.sku, texto = inp.value.trim(), antes = obs[sku];
+    if (texto === ((antes || {}).texto || "")) return;
+    if (texto) obs[sku] = {sku, texto, por: localStorage.usuario}; else delete obs[sku];
+    inp.classList.toggle("tem", !!texto); resumo();
+    try { await api("/obs", {sku, texto}); avisar(""); }
+    catch (err) { if (antes) obs[sku] = antes; else delete obs[sku]; inp.value = (antes || {}).texto || ""; inp.classList.toggle("tem", !!antes); resumo();
+      avisar("Não consegui salvar a observação: " + err.message); }
+    return;
+  }
+  const sel = e.target.closest("select[data-sku]"); if (!sel) return;
+  const l = porSku[sel.dataset.sku], k = sel.dataset.k, id = l.sku + "__" + k, novo = sel.value, antes = mud[id];
+  if (novo === l.orig[k].s) delete mud[id];
+  else mud[id] = {id, sku: l.sku, canal: k, de: l.orig[k].s, para: novo, por: localStorage.usuario};
+  sel.className = novo + (novo !== l.orig[k].s ? " mod" : "");
+  resumo();
+  try { await api("/mudanca", {sku: l.sku, canal: k, de: l.orig[k].s, para: mud[id] ? novo : null}); avisar(""); }
+  catch (err) { if (antes) mud[id] = antes; else delete mud[id]; resumo(); desenha(); avisar("Não consegui salvar a mudança: " + err.message); }
+});
+busca.oninput = desenha; $("sufixo").onchange = desenha; soMod.onchange = desenha;
+soAtivos.onchange = () => { resumo(); desenha(); };
+$("limpar").onclick = () => { busca.value = ""; $("sufixo").value = ""; soMod.checked = false; selCanais.forEach(s => { s.value = ""; filtroCanal[s.dataset.k] = ""; }); desenha(); };
+
+// ---- sincronizar: o navegador conduz os passos (o ML é lido em lotes de 40 anúncios)
+let sincronizando = false;
+function progresso(s, texto) {
+  $("prog").hidden = false;
+  $("progI").style.width = (s && s.total ? Math.round(s.feitos / s.total * 100) : 3) + "%";
+  $("sincMsg").textContent = texto || (s && s.total ? `Lendo anúncios do ML: ${s.feitos} de ${s.total}` : "Listando anúncios do ML…");
+}
+async function acompanhar(iniciar) {
+  if (sincronizando) return;
+  sincronizando = true; $("sincBt").disabled = true; $("sincBt").textContent = "Sincronizando…";
+  try {
+    let s = iniciar ? (progresso(null), await api("/sinc/inicio", {})) : await api("/sinc/estado");
+    if (s && s.por && s.por !== localStorage.usuario && s.andando) progresso(s, `Sincronização já iniciada por ${s.por}; acompanhando…`);
+    for (let i = 0; i < 200 && s && !s.fim && !s.erro; i++) { progresso(s); s = await api("/sinc/passo", {}); }
+    if (!s || s.erro) throw new Error(s ? s.erro : "sem resposta");
+    progresso({feitos: 1, total: 1}, "Montando a planilha…");
+    usar(await api("/dados"));
+    $("sincMsg").textContent = `Sincronizado: leitura de ${D.gerado}.`;
+  } catch (e) {
+    if (e instanceof Login) return telaLogin(e.message);
+    $("sincMsg").textContent = "A sincronização parou: " + e.message + ". Clique de novo para tentar.";
+  } finally {
+    sincronizando = false; $("sincBt").disabled = false; $("sincBt").textContent = "Sincronizar";
+    setTimeout(() => { $("prog").hidden = true; }, 1500);
+  }
+}
+$("sincBt").onclick = () => acompanhar(true);
+
+async function carregar() {
+  try {
+    const j = await api("/dados");
+    $("entrar").hidden = true; $("app").hidden = false; avisar("");
+    usar(j);
+  } catch (e) {
+    if (e instanceof Login || !localStorage.usuario) return telaLogin(localStorage.usuario ? e.message : "");
+    $("app").hidden = false; avisar("Não consegui carregar: " + e.message);
+  }
+}
+// o que os colegas marcam aparece sozinho (a cada minuto, se ninguém estiver editando nem sincronizando)
+setInterval(async () => {
+  if (!D || sincronizando || emEdicao() || document.hidden) return;
+  try { usar(await api("/dados")); } catch {}
+}, 60e3);
+carregar();
+}
+</script>
+</body></html>
