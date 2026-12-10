@@ -464,10 +464,14 @@ function lista() {
 }
 
 const ROTULO = {sinc: "Rápida", "sinc-tudo": "Completa"};
-function falta(n) {               // segundos que faltam: o maior entre o tempo normal da rodada e o ritmo de agora
+function falta() {                // segundos que faltam, pelo que o servidor esta fazendo agora
   const p = meuProg(); if (!p) return null;
-  const passou = (Date.now() - (p.comeco || p.em)) / 1000, normal = completo ? 90 : 15;
-  return Math.max(1, Math.round(Math.max(normal - passou, completo && n >= 30 ? passou * (100 - n) / n : 0)));   // ritmo so no estoque da completa
+  const desde = (Date.now() - p.em) / 1000, estoque = completo ? 80 : 5;
+  const m = /\((\d+) de (\d+) produtos\)/.exec(p.etapa || "");          // estoque: ~2,8 s por produto
+  if (m) return Math.max(1, Math.round((m[2] - m[1]) * 2.8 - desde));
+  if (p.pct >= 30) return estoque;                                      // estoque comecando
+  const listas = Math.round((29 - p.pct) / 6) + 1;                      // pedidos: 4 listas, ~3 s cada
+  return Math.max(2, Math.round(listas * 3 - desde)) + estoque;
 }
 const tempo = s => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}`;
 function status() {
@@ -479,7 +483,7 @@ function status() {
   }
   $("prog").classList.toggle("on", s);
   if (s) {
-    const n = pct(), f = falta(n);
+    const n = pct(), f = falta();
     $("prog-ench").style.width = n + "%";
     $("prog-pct").innerHTML = meuProg() ? `<b>${n}%</b> concluído` : "Esperando o servidor começar";
     $("prog-falta").textContent = f ? `faltam ~${tempo(f)}` : "até 1 min";
