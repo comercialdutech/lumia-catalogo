@@ -5,7 +5,6 @@
 <meta name="theme-color" content="#F4F4F5">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../tema.css">
-<script src="../tema.js"></script>
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +25,7 @@ button{font-family:inherit}
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 h1{font-size:26px;font-weight:600;letter-spacing:-.02em;margin:0}
 .sub{color:var(--t2);font-size:13.5px;margin:4px 0 0}
-.sinc-box{display:flex;align-items:center;gap:12px}
+.sinc-box{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .status{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--t2);white-space:nowrap}
 .ponto{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
 .ponto.gira{background:var(--am);animation:pulsa 1.2s infinite}
@@ -39,8 +38,22 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.02em;margin:0}
 .bt2:disabled{opacity:.45;cursor:default}
 .bt svg{width:16px;height:16px}
 .bt.rodando svg{animation:roda 1s linear infinite}
-.bt.rodando{opacity:1;min-width:190px;justify-content:center;transition:none;
-  background:linear-gradient(90deg,var(--am) var(--pct,0%),color-mix(in srgb,var(--am) 30%,var(--cx)) var(--pct,0%))}
+.bt.sec{background:var(--cx);color:var(--t1);box-shadow:inset 0 0 0 1px var(--borda)}
+.bt.rodando{opacity:1;background:#E4E4E7;color:var(--t2);box-shadow:none}
+.botoes{display:flex;gap:8px}
+/* balaozinho ao passar o mouse */
+[data-dica]{position:relative}
+[data-dica]:hover::after{content:attr(data-dica);position:absolute;top:calc(100% + 9px);right:0;width:250px;z-index:30;pointer-events:none;
+  background:#18181B;color:#fff;font-size:12px;font-weight:400;line-height:1.45;text-align:left;white-space:normal;
+  padding:9px 11px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+[data-dica]:hover::before{content:"";position:absolute;top:calc(100% + 4px);right:22px;z-index:30;pointer-events:none;
+  border:5px solid transparent;border-bottom-color:#18181B;border-top:0}
+/* barra de progresso */
+.prog{display:none}.prog.on{display:block}
+.prog-barra{height:6px;border-radius:99px;background:var(--linha);overflow:hidden}
+#prog-ench{height:100%;width:0;border-radius:99px;background:var(--am);transition:width .3s linear}
+.prog-txt{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--t2);margin-top:5px;font-variant-numeric:tabular-nums}
+.prog-txt b{color:var(--t1);font-weight:600}
 @keyframes roda{to{transform:rotate(360deg)}}
 
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px;width:100%}
@@ -134,7 +147,9 @@ footer{color:var(--t3);font-size:12px;margin-top:28px;text-align:center}
   .barras{grid-template-columns:minmax(0,1fr) 70px 34px}
   .ped{grid-template-columns:74px 52px minmax(0,1fr) 34px;row-gap:2px}
   .ped .sit,.ped .d{display:none}
-  .sinc-box{width:100%;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .sinc-box{width:100%}
+  .botoes .bt{flex:1;justify-content:center;white-space:nowrap;font-size:12.5px;padding:9px 8px}
+  .botoes .bt svg{display:none}
   .status{white-space:normal}
   .cab .cards{order:5;width:100%;margin:0}
   summary{grid-template-columns:1fr}
@@ -142,7 +157,6 @@ footer{color:var(--t3);font-size:12px;margin-top:28px;text-align:center}
   .ferr .chips{width:100%}.chip{flex:1}
 }
 .cab .volta{display:inline-block;margin-bottom:6px}
-.sinc-box .tema-bt{margin-left:4px}
 .duo .painel{min-width:0}
 /* COMPUTADOR: tudo numa tela so. Esquerda fixa (numeros + graficos), direita a lista rola por dentro. */
 @media (min-width:1000px){
@@ -161,7 +175,7 @@ footer{color:var(--t3);font-size:12px;margin-top:28px;text-align:center}
   .cab .leg{display:flex;flex-direction:column;gap:0}
   .cab .split{display:none}
   .cab .sub{font-size:12.5px}
-  .cab .sinc-box{display:grid;grid-template-columns:auto auto;gap:6px;justify-items:end;align-content:center}
+  .cab .sinc-box{display:flex;flex-direction:column;gap:7px;justify-content:center}
   .cab .status{grid-column:1/-1}
   .cab .volta{display:block;margin:0 0 2px}
   .cab h1{display:inline;font-size:22px}
@@ -199,10 +213,13 @@ footer{color:var(--t3);font-size:12px;margin-top:28px;text-align:center}
     <div class="card"><div class="rot">Aprovados</div><div class="big esq-c" id="k-ap">000</div><div class="leg" id="k-ap-c">&nbsp;</div></div>
   </div>
   <div class="sinc-box">
-    <button class="bt" id="sinc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Sincronizar</span></button>
-    <button class="bt2" id="sinc-tudo" title="Também busca o estoque de todos os produtos (pega ajuste manual e transferência). Leva uns 1,5 min.">Completa</button>
-    <button class="tema-bt" data-tema-botao></button>
+    <div class="botoes">
+      <button class="bt" id="sinc" data-dica="Atualiza os pedidos e o estoque só dos produtos que tiveram pedido novo ou que saíram da lista. Leva uns 15 segundos."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Sincronização rápida</span></button>
+      <button class="bt sec" id="sinc-tudo" data-dica="Atualiza os pedidos e o estoque de todos os produtos, inclusive o que mudou por ajuste manual ou transferência. Leva cerca de 1 min e meio."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Sincronização completa</span></button>
+    </div>
+    <div class="prog" id="prog"><div class="prog-barra"><div id="prog-ench"></div></div><div class="prog-txt"><span id="prog-pct"></span><span id="prog-falta"></span></div></div>
     <div class="status"><span class="ponto" id="ponto"></span><span id="quando">Carregando…</span></div>
+  </div>
   </div>
 </header>
 <div id="erro"></div>
@@ -251,7 +268,7 @@ const hora = ms => new Date(ms).toLocaleTimeString("pt-BR", {hour: "2-digit", mi
 const dataBr = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
 const COR = {dutech: "var(--dut)", lumia: "var(--lum)"};
 const NOME = {dutech: "DUTECH", lumia: "LUMIA"};
-let dados = null, pedidoEm = 0, prog = null, timer = 0, filtro = "", mostra = 0, tique = 0;
+let dados = null, pedidoEm = 0, completo = false, prog = null, timer = 0, filtro = "", mostra = 0, tique = 0;
 
 // Nome da Olist vem TODO EM MAIUSCULA: deixa so siglas/modelos em maiuscula, medidas em minuscula.
 const SIGLAS = new Set("PLA PETG ABS TPU ASA PA PC CF HIPS PVA ML SH LED USB UV 3D RGB HD LCD FDM SLA SSD AMS ACE CFS PEI II III IV".split(" "));
@@ -447,22 +464,37 @@ function lista() {
   if (novo !== prodF) { prodF = novo; prodNome = ult ? ult.dataset.n : ""; cartoes(); caber(); }
 }
 
+const ROTULO = {sinc: "Sincronização rápida", "sinc-tudo": "Sincronização completa"};
+function falta(n) {               // segundos que faltam: o maior entre o tempo normal da rodada e o ritmo de agora
+  const p = meuProg(); if (!p) return null;
+  const passou = (Date.now() - (p.comeco || p.em)) / 1000, normal = completo ? 90 : 15;
+  return Math.max(1, Math.round(Math.max(normal - passou, completo && n >= 30 ? passou * (100 - n) / n : 0)));   // ritmo so no estoque da completa
+}
+const tempo = s => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}`;
 function status() {
-  const s = sincronizando(), b = $("sinc");
-  b.disabled = s; b.classList.toggle("rodando", s); $("sinc-tudo").disabled = s;
-  if (s) { const n = pct(); b.style.setProperty("--pct", n + "%"); b.querySelector("span").textContent = `Sincronizando ${n}%`; }
-  else { mostra = 0; b.querySelector("span").textContent = "Sincronizar"; }
+  const s = sincronizando(), qual = completo ? "sinc-tudo" : "sinc";
+  for (const id of ["sinc", "sinc-tudo"]) {
+    const b = $(id), roda = s && id === qual;
+    b.disabled = s; b.classList.toggle("rodando", roda);
+    b.querySelector("span").textContent = roda ? "Sincronizando…" : ROTULO[id];
+  }
+  $("prog").classList.toggle("on", s);
+  if (s) {
+    const n = pct(), f = falta(n);
+    $("prog-ench").style.width = n + "%";
+    $("prog-pct").innerHTML = meuProg() ? `<b>${n}%</b> concluído` : "Esperando o servidor começar";
+    $("prog-falta").textContent = f ? `faltam ~${tempo(f)}` : "até 1 min";
+  } else mostra = 0;
   $("ponto").classList.toggle("gira", s);
   clearInterval(tique); if (s) tique = setInterval(status, 250);
-  $("quando").textContent = s ? (meuProg()?.etapa || "Esperando o servidor (até 1 min)")
-    : dados ? `Atualizado ${hora(dados.atualizado)} · próxima ${hora(proxima(dados.atualizado))}` : "Ainda sem dados";
+  $("quando").textContent = dados ? `Atualizado ${hora(dados.atualizado)} · próxima ${hora(proxima(dados.atualizado))}` : "Ainda sem dados";
 }
 
 async function carrega() {
   try {
     const j = await (await fetch(MOTOR + "/dados", {cache: "no-store"})).json();
     const mudou = j.dados && (!dados || j.dados.atualizado !== dados.atualizado);
-    dados = j.dados; pedidoEm = j.pedido_em || 0; prog = j.progresso || null;
+    dados = j.dados; pedidoEm = j.pedido_em || 0; completo = !!j.completo; prog = j.progresso || null;
     $("erro").innerHTML = "";
     status();
     if (mudou) { cartoes(); canais(); empresas(); caber(); lista(); }
