@@ -35,6 +35,8 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.02em;margin:0}
   border-radius:10px;padding:9px 14px;cursor:pointer;transition:transform .1s}
 .bt:active{transform:scale(.97)}
 .bt:disabled{opacity:.6;cursor:default}
+.bt2{font-weight:600;font-size:13px;background:transparent;color:var(--t1);border:1px solid var(--borda);border-radius:10px;padding:8px 12px;cursor:pointer}
+.bt2:disabled{opacity:.45;cursor:default}
 .bt svg{width:16px;height:16px}
 .bt.rodando svg{animation:roda 1s linear infinite}
 .bt.rodando{opacity:1;min-width:190px;justify-content:center;transition:none;
@@ -198,6 +200,7 @@ footer{color:var(--t3);font-size:12px;margin-top:28px;text-align:center}
   </div>
   <div class="sinc-box">
     <button class="bt" id="sinc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Sincronizar</span></button>
+    <button class="bt2" id="sinc-tudo" title="Também busca o estoque de todos os produtos (pega ajuste manual e transferência). Leva uns 1,5 min.">Completa</button>
     <button class="tema-bt" data-tema-botao></button>
     <div class="status"><span class="ponto" id="ponto"></span><span id="quando">Carregando…</span></div>
   </div>
@@ -446,7 +449,7 @@ function lista() {
 
 function status() {
   const s = sincronizando(), b = $("sinc");
-  b.disabled = s; b.classList.toggle("rodando", s);
+  b.disabled = s; b.classList.toggle("rodando", s); $("sinc-tudo").disabled = s;
   if (s) { const n = pct(); b.style.setProperty("--pct", n + "%"); b.querySelector("span").textContent = `Sincronizando ${n}%`; }
   else { mostra = 0; b.querySelector("span").textContent = "Sincronizar"; }
   $("ponto").classList.toggle("gira", s);
@@ -472,12 +475,14 @@ async function carrega() {
   timer = setTimeout(carrega, sincronizando() ? 3000 : 60000);
 }
 
-$("sinc").onclick = async () => {
-  $("sinc").disabled = true;
+async function sincronizar(completo) {   // completo: estoque de todos os produtos, nao so dos que tiveram pedido mudado
+  $("sinc").disabled = $("sinc-tudo").disabled = true;
   mostra = 0;
-  try { await fetch(MOTOR + "/sincronizar", {method: "POST"}); } catch {}
+  try { await fetch(MOTOR + "/sincronizar" + (completo ? "?completo=1" : ""), {method: "POST"}); } catch {}
   carrega();
-};
+}
+$("sinc").onclick = () => sincronizar(false);
+$("sinc-tudo").onclick = () => sincronizar(true);
 $("busca").oninput = lista;
 let redim = 0; addEventListener("resize", () => { clearTimeout(redim); redim = setTimeout(() => dados && caber(), 200); });
 $("chips").onclick = e => {
