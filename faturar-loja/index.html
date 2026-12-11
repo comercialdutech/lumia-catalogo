@@ -61,7 +61,7 @@
   <button class="tema-bt" data-tema-botao></button>
 </div>
 <div class="topo"><h1>Faturar pedidos da loja</h1><span class="selo" id="servidor">…</span></div>
-<p class="sub">Olist LUMIA · só pedidos da loja (aprovados) · NF com 50% de desconto · roda no servidor</p>
+<p class="sub">Olist LUMIA · só pedidos da loja · NF com 50% de desconto ou inteira · roda no servidor</p>
 
 <div id="tela"></div>
 
@@ -73,7 +73,7 @@ const $ = id => document.getElementById(id);
 const tela = $("tela");
 const hora = ms => ms ? new Date(Number(ms)).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"}) : "";
 const numeros = t => [...new Set(String(t || "").match(/\d+/g) || [])];
-let timer = null, rascunho = "", abertoLog = false;
+let timer = null, rascunho = "", rascunho2 = "", abertoLog = false;
 
 function telaLogin(aviso){
   tela.innerHTML = `<div class="cx">${aviso ? `<p class="erro">${esc(aviso)}</p>` : ""}
@@ -118,16 +118,17 @@ function resultado(s){
     }).join("") || `<div class="etapa">${travado ? "Sem notícia do servidor há muito tempo: pode mandar de novo." : "Parou antes do resumo: veja o log abaixo."}</div>`;
   }
   return `<h3>Último resultado</h3><div class="cx">
-    <div class="res-top"><b>Pedidos ${esc((s.pedidos || []).join(", "))}</b>${selo}</div>
+    <div class="res-top"><b>${(s.pedidos || []).length ? `50%: ${esc(s.pedidos.join(", "))}` : ""}${(s.pedidos || []).length && (s.inteiras || []).length ? " · " : ""}${(s.inteiras || []).length ? `Inteira: ${esc(s.inteiras.join(", "))}` : ""}</b>${selo}</div>
     <div class="ult">pedido por ${esc(s.pedido_por)} em ${hora(s.pedido_em)}${s.fim && !ativo ? ` · terminou ${hora(s.fim)}` : ""}</div>
     ${corpo}
     ${s.log ? `<details class="log" ${abertoLog ? "open" : ""} ontoggle="abertoLog=this.open"><summary>Ver log do robô</summary><pre id="log">${esc(s.log)}</pre></details>` : ""}</div>`;
 }
 
 function contar(){
-  rascunho = $("lista").value;
-  const n = numeros(rascunho).length;
-  $("conta").textContent = n ? `${n} pedido${n > 1 ? "s" : ""}: ${numeros(rascunho).join(", ")}` : "";
+  rascunho = $("lista").value; rascunho2 = $("inteira").value;
+  const txt = ns => ns.length ? `${ns.length} pedido${ns.length > 1 ? "s" : ""}: ${ns.join(", ")}` : "";
+  $("conta").textContent = txt(numeros(rascunho));
+  $("conta2").textContent = txt(numeros(rascunho2));
 }
 
 async function carregar(){
@@ -139,32 +140,37 @@ async function carregar(){
   const sv = $("servidor");
   sv.className = "selo " + (ocupado ? "am" : "ok");
   sv.textContent = ocupado ? (s.estado === "pedido" ? "Na fila" : "Faturando") : "Livre";
-  const foco = document.activeElement && document.activeElement.id === "lista";
+  const foco = document.activeElement && ["lista", "inteira"].includes(document.activeElement.id) ? document.activeElement.id : null;
   tela.innerHTML = `
     <div class="alerta"><b>Nota autorizada não se desfaz.</b> Só pedidos da loja: venda de Mercado Livre, Shopee ou TikTok não é faturada (aparece no resultado).</div>
     <div class="cx destaque">
-      <label style="margin-top:0">Números dos pedidos na Olist LUMIA (um por linha, ou separados por vírgula/espaço)</label>
+      <label style="margin-top:0"><b>Com 50% de desconto</b> · números dos pedidos na Olist LUMIA (um por linha, ou separados por vírgula/espaço)</label>
       <textarea id="lista" oninput="contar()" placeholder="ex.: 1702&#10;1705" ${ocupado ? "disabled" : ""}>${esc(rascunho)}</textarea>
       <div class="conta" id="conta"></div>
+      <label><b>Nota inteira</b> · sem o desconto de 50% (fica só o desconto que já estiver no pedido)</label>
+      <textarea id="inteira" oninput="contar()" style="min-height:70px" placeholder="ex.: 1710" ${ocupado ? "disabled" : ""}>${esc(rascunho2)}</textarea>
+      <div class="conta" id="conta2"></div>
       ${ocupado ? `<button class="ativo" disabled><span class="gira"></span>${s.estado === "pedido" ? "Na fila…" : "Faturando… aguarde"}</button>`
                 : `<button onclick="pedir()">Faturar</button>`}
     </div>
     ${resultado(s)}`;
   contar();
-  if (foco && !ocupado) $("lista").focus();
+  if (foco && !ocupado) $(foco).focus();
   const p = $("log"); if (p) p.scrollTop = p.scrollHeight;
   clearTimeout(timer);
   timer = setTimeout(carregar, ocupado ? 5000 : 60000);
 }
 
 async function pedir(){
-  const ns = numeros($("lista").value);
-  if (!ns.length) return alert("Cole os números dos pedidos.");
-  if (!confirm(`Gerar e AUTORIZAR a NF-e com 50% de desconto destes ${ns.length} pedido(s) da LUMIA?\n\n${ns.join(", ")}\n\nNota autorizada não se desfaz.`)) return;
+  const ns = numeros($("lista").value), ni = numeros($("inteira").value);
+  if (!ns.length && !ni.length) return alert("Cole os números dos pedidos.");
+  const dois = ns.filter(n => ni.includes(n));
+  if (dois.length) return alert(`Pedido nos dois campos: ${dois.join(", ")}`);
+  if (!confirm(`Gerar e AUTORIZAR a NF-e destes pedidos da LUMIA?\n\n${ns.length ? `Com 50% de desconto: ${ns.join(", ")}\n` : ""}${ni.length ? `Nota inteira: ${ni.join(", ")}\n` : ""}\nNota autorizada não se desfaz.`)) return;
   document.querySelectorAll("#tela button").forEach(b => b.disabled = true);
-  const j = await api("/pedir", {texto: ns.join(" ")});
+  const j = await api("/pedir", {texto: ns.join(" "), inteira: ni.join(" ")});
   if (!j) return;
-  if (j.erro) alert(j.erro); else rascunho = "";
+  if (j.erro) alert(j.erro); else rascunho = rascunho2 = "";
   carregar();
 }
 
