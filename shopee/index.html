@@ -173,12 +173,12 @@ function linhas() {
   return D.anuncios.map(a => {
     const salvo = D.manuais[a.sku], alvo = alvoDe(a, R, salvo), min = minimoVenda(a.custo, R);
     const sit = a.status !== "NORMAL" ? "pausado" : situacao(a, alvo);
-    return {...a, salvo, alvo, min, sit, al: alertas(a, alvo), pendente: a.status === "NORMAL" && ["pendente", "prejuizo", "fora_campanha"].includes(sit) && muda(a, alvo)};
+    return {...a, salvo, alvo, min, sit, al: alertas(a, alvo, R), pendente: a.status === "NORMAL" && ["pendente", "prejuizo", "fora_campanha"].includes(sit) && muda(a, alvo)};
   });
 }
 const tagSit = l => `<span class="tag t-${l.sit}">${NOME[l.sit]}</span>`;
 const contaMin = (l, R) => !l.min ? "sem custo no Tiny" :
-  `Mínimo ${brl(l.min.venda)} = (custo ${brl(l.custo)} + taxa fixa ${brl(l.min.fixa)}${R.frete ? " + frete " + brl(R.frete) : ""}) ÷ (1 − comissão ${l.min.faixa.split("%")[0]}% − imposto ${R.imposto}%)`;
+  `Mínimo ${brl(l.min.venda)} = (custo ${brl(l.custo)} + taxa fixa ${brl(l.min.fixa)}${R.frete ? " + frete " + brl(R.frete) : ""}) ÷ (1 − comissão ${l.min.faixa.split("%")[0]}% (inclui taxa extra ${R.extra || 0}%) − imposto ${R.imposto}%)`;
 const contaMargem = c => !c || c.margem == null ? "" :
   `Venda ${brl(c.preco)} − comissão ${brl(c.comissao)} − taxa fixa ${brl(c.fixa)} − imposto ${brl(c.imposto)}${c.frete ? " − frete " + brl(c.frete) : ""} − custo ${brl(c.custo)} = ${brl(c.margem)}`;
 
@@ -291,7 +291,7 @@ function produtos() {
   const th = (k, t, n = "") => `<th class="sort ${n}" data-ord="${k}">${t}${ord[0] === k ? (ord[1] > 0 ? " ▲" : " ▼") : ""}</th>`;
   const nSujo = Object.keys(sujo).length;
   $("main").innerHTML = `<div class="card"><h2>Produtos e preços mínimos</h2>
-    <div class="sub"><b>Mín. p/ venda</b> é o menor preço que não dá prejuízo (margem de contribuição zero: comissão + taxa fixa da Shopee + imposto ${R.imposto}%${R.frete ? " + frete" : ""}; sem custo operacional).
+    <div class="sub"><b>Mín. p/ venda</b> é o menor preço que não dá prejuízo (margem de contribuição zero: comissão + taxa extra ${R.extra || 0}% + taxa fixa da Shopee + imposto ${R.imposto}%${R.frete ? " + frete" : ""}; sem custo operacional).
       Digite o <b>preço mínimo</b> de cada anúncio (o preço da campanha) e clique em <b>Salvar preços</b>. Em <span class="neg">vermelho</span>: abaixo do mínimo = prejuízo.
       Salvar não muda nada na Shopee: para isso use <b>Rodar agora</b> no Painel.</div>
     <div class="toolbar"><input class="search" id="buscaP" placeholder="Buscar por SKU ou título…" value="${esc(buscaP)}">
@@ -394,9 +394,10 @@ function historico() {
 }
 function telaRegra() {
   const R = regra();
-  $("main").innerHTML = `<div class="card"><h2>Taxas e imposto</h2><div class="sub">Entram no Mín. p/ venda: (custo + taxa fixa + frete) ÷ (1 − comissão − imposto). Custo operacional não entra.</div>
+  $("main").innerHTML = `<div class="card"><h2>Taxas e imposto</h2><div class="sub">Entram no Mín. p/ venda: (custo + taxa fixa + frete) ÷ (1 − comissão − taxa extra − imposto). Custo operacional não entra.</div>
     <div class="grid">
      <div class="field"><label>Imposto %</label><input id="g_imp" value="${R.imposto}"></div>
+     <div class="field"><label>Taxa extra da Shopee %</label><input id="g_ext" value="${R.extra || 0}"><span class="hint">cobrada em todo pedido além da faixa (5% medido nos repasses desde 29/10)</span></div>
      <div class="field"><label>Frete por pedido (R$)</label><input id="g_fre" value="${R.frete || 0}"><span class="hint">0: o frete grátis da Shopee já está dentro da comissão</span></div>
      <div class="field"><label>Desconto se o mínimo passar do cheio %</label><input id="g_des" value="${R.desconto}"><span class="hint">só quando o preço mínimo é maior ou igual ao cheio: aí o cheio sobe para mínimo ÷ (1 − desconto)</span></div></div>
     <h2 style="margin-top:8px">Faixas da Shopee</h2><div class="sub">Comissão e taxa fixa por faixa do preço de venda (o que o cliente paga). Deixe "até" vazio na última.</div>
@@ -406,7 +407,7 @@ function telaRegra() {
     <p><button class="btn primary" id="salvarRegra">Salvar</button> <span class="saved" id="salvoR">Salvo ✓</span></p></div>`;
   const n = id => Number(String($(id).value).replace(",", "."));
   $("salvarRegra").onclick = async () => {
-    const r = {...D.regra, imposto: n("g_imp"), frete: n("g_fre") || 0, desconto: n("g_des"),
+    const r = {...D.regra, imposto: n("g_imp"), extra: n("g_ext") || 0, frete: n("g_fre") || 0, desconto: n("g_des"),
       faixas: R.faixas.map((_, i) => ({ate: $("f_ate" + i).value.trim() ? n("f_ate" + i) : null, com: n("f_com" + i), fixa: n("f_fix" + i)}))};
     try { await api("/regra", {regra: r}); await carregar(); $("salvoR").classList.add("show"); } catch (e) { alert(e.message); }
   };

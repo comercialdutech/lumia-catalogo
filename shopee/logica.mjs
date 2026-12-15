@@ -4,7 +4,10 @@
 // O worker e a tela usam o MESMO arquivo (site/shopee/logica.mjs é cópia; o testa_worker confere).
 export const REGRA_PADRAO = {
   // desconto: só usado quando o preço mínimo passa do cheio atual (aí o cheio sobe para mínimo ÷ (1 − desconto))
-  imposto: 7, frete: 0, desconto: 5,
+  // imposto 8 = o da Dutech na aba Custos (era 7, 15/12/2026).
+  // extra 5 (15/12/2026): % do preço que a Shopee cobra ALÉM da faixa — medido no repasse de todos os pedidos
+  // desde 29/10/2026 (antes era 3,5%). Sem ele o mínimo saía com ~5% a menos e a venda dava −1%.
+  imposto: 8, frete: 0, desconto: 5, extra: 5,
   // frete 0: o frete grátis da Shopee já está dentro da comissão (decisão do dono, 15/10)
   faixas: [{ate: 79.99, com: 20, fixa: 4.5}, {ate: 99.99, com: 14, fixa: 16},
            {ate: 199.99, com: 14, fixa: 20}, {ate: null, com: 14, fixa: 26}],
@@ -19,27 +22,44 @@ export const faixaDe = (preco, faixas) => faixas.find(f => f.ate == null || prec
 
 // margem de contribuição de um preço de venda (o que o cliente paga na campanha)
 export function conta(preco, custo, regra) {
-  const f = faixaDe(preco, regra.faixas), frete = regra.frete || 0;
-  const comissao = preco * f.com / 100, imposto = preco * regra.imposto / 100;
+  const f = faixaDe(preco, regra.faixas), frete = regra.frete || 0, exPct = regra.extra || 0;
+  const comissao = preco * (f.com + exPct) / 100, imposto = preco * regra.imposto / 100;   // comissão já com o extra
   const margem = custo > 0 ? preco - comissao - f.fixa - imposto - frete - custo : null;
   return {preco, custo, comissao: r2(comissao), fixa: f.fixa, imposto: r2(imposto), frete,
           margem: margem == null ? null : r2(margem), margem_pct: margem == null ? null : r2(margem / preco * 100),
-          faixa: `${f.com}% + ${brl(f.fixa)}`};
+          faixa: `${f.com + exPct}% + ${brl(f.fixa)}`};
 }
 
-// Mín. p/ venda: o menor preço que paga custo + taxas + imposto + frete (margem zero), na faixa em que ele cai
-export function minimoVenda(custo, regra) {
+// menor preço com margem >= meta (fração: 0 = lucro zero, 0.10 = 10%), na faixa em que ele cai.
+// ZONA MORTA (15/12/2026): logo acima do limite de uma faixa a taxa fixa salta (R$ 4,50 -> 16 em R$ 80) e o vendedor
+// recebe MENOS que no limite de baixo. Uma margem-alvo nunca cai ali (se um preço da zona desse a margem, o limite de
+// baixo daria mais, e a faixa de baixo é testada antes) — o testa_logica confere. Preço digitado à mão pode cair: alertas().
+export function precoMinimo(custo, regra, meta = 0) {
   if (!(custo > 0)) return null;
   const fs = regra.faixas;
   for (let k = 0; k < fs.length; k++) {
-    const f = fs[k], livre = 1 - (regra.imposto + f.com) / 100;
+    const f = fs[k], livre = 1 - (regra.imposto + f.com + (regra.extra || 0)) / 100 - meta;
     if (livre <= 0) continue;
     let venda = sobe((custo + f.fixa + (regra.frete || 0)) / livre);
     if (f.ate != null && venda > f.ate) continue;
     if (k > 0 && venda <= fs[k - 1].ate) venda = r2(fs[k - 1].ate + 0.01);   // não cai na faixa de baixo
-    return {...conta(venda, custo, regra), venda};
+    return venda;
   }
   return null;
+}
+// Mín. p/ venda: o menor preço que paga custo + taxas + imposto + frete (margem zero)
+export function minimoVenda(custo, regra) {
+  const venda = precoMinimo(custo, regra);
+  return venda == null ? null : {...conta(venda, custo, regra), venda};
+}
+// zona morta de um preço: {limite, ate} se o vendedor recebe menos que vendendo no limite da faixa de baixo, senão null
+export function zonaMorta(preco, regra) {
+  const fs = regra.faixas, k = fs.indexOf(faixaDe(preco, fs));
+  if (k < 1) return null;
+  const liq = p => { const f = faixaDe(p, fs); return p * (1 - (f.com + (regra.extra || 0) + regra.imposto) / 100) - f.fixa; };
+  const lim = fs[k - 1].ate, f = fs[k], porc = 1 - (f.com + (regra.extra || 0) + regra.imposto) / 100;
+  const ate = sobe((liq(lim) + f.fixa) / porc);   // a partir daqui o líquido volta a passar o do limite
+  return preco < ate ? {limite: lim, ate} : null;
 }
 
 // preço mínimo salvo -> o que vai para a Shopee (dono, 18/11/2026): a campanha = preço salvo e o CHEIO NÃO MUDA;
@@ -64,8 +84,11 @@ export function situacao(a, alvo) {
 
 // Aba Saúde (dono, 18/11/2026): o que faz perder venda sem ninguém ver. a = linha de anuncios; alvo = alvoDe(...) ou null
 const real = n => brl(Math.round(n * 100) / 100);
-export function alertas(a, alvo) {
+export function alertas(a, alvo, regra = REGRA_PADRAO) {
   const out = [], ativo = a.status === "NORMAL";
+  const zm = alvo ? zonaMorta(alvo.venda, regra) : null;
+  if (zm) out.push({tipo: "zona_morta", grave: true,
+    texto: `Preço R$ ${real(alvo.venda)} na zona morta: a taxa fixa da Shopee salta acima de R$ ${real(zm.limite)} e você recebe menos que vendendo a R$ ${real(zm.limite)}. Use até R$ ${real(zm.limite)} ou a partir de R$ ${real(zm.ate)}`});
   if (a.deboost) out.push({tipo: "rebaixado", grave: true,
     texto: "Rebaixado pela Shopee: confira a categoria (peça vai em 101986 \"Impressoras e Scanners > Outros\", nunca em \"Impressoras 3D\")"});
   if (ativo && a.estoque === 0) out.push({tipo: "sem_estoque", grave: a.campanha != null,
