@@ -65,8 +65,8 @@
 
 <a class="cartao" href="../robo/faturar.html" data-precisa="logistica">
   <div class="ic">🧾</div>
-  <div><div class="tit">Faturar | Laertes 4.0</div>
-       <div class="desc">Gera NF, aplica descontos, autoriza na SEFAZ</div></div>
+  <div><div class="tit">Laertes <span id="laertes-versao"></span></div>
+       <div class="desc">Fatura os pedidos: gera NF, aplica descontos, autoriza na SEFAZ</div></div>
   <div class="seta">›</div>
 </a>
 
@@ -149,6 +149,13 @@
   });
   
 })();
+</script>
+
+<script>
+// Versão do Laertes direto do robô (16/12/2026); se não responder, o card fica só com o nome.
+if (localStorage.usuario && localStorage.senha)
+  fetch("https://faturar-loja.dutech.workers.dev/rodadas?versao=1", {headers: {authorization: `Bearer ${localStorage.usuario}:${localStorage.senha}`}, cache: "no-store"})
+    .then(r => r.ok ? r.json() : {}).then(j => { document.getElementById("laertes-versao").textContent = j.versao || ""; }).catch(() => {});
 </script>
 
 <footer>comercialdutech.github.io/hub</footer>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Faturar</title>
+<title>Laertes</title>
 <meta name="theme-color" content="#111111">
 <link rel="stylesheet" href="../tema.css">
 <script src="../tema.js"></script>
@@ -25,6 +25,8 @@
  .estado.ocupado{color:var(--texto);font-weight:700}
  .estado.ocupado::before{background:var(--am)}
  #tela{flex:1;min-height:0;display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:clamp(18px,3vw,48px)}
+
+ footer{font-size:13px;color:var(--suave);text-align:right;font-variant-numeric:tabular-nums;margin-top:calc(-1*clamp(4px,1.2vh,12px));min-height:1.4em}
 
  /* acoes */
  .acoes{display:flex;flex-direction:column;min-height:0}
@@ -90,11 +92,12 @@
 <div id="app">
   <header>
     <a href="../ecommerce/">Voltar</a>
-    <h1>Faturar</h1>
+    <h1>Laertes</h1>
     <span class="estado" id="servidor" role="status"></span>
     <button class="tema-bt" data-tema-botao></button>
   </header>
   <main id="tela"></main>
+  <footer id="versao"></footer>
 </div>
 
 <script>
@@ -283,7 +286,7 @@ async function carregar(){
   if (ruim) { tela.innerHTML = `<p class="erro">${esc(ruim.erro)}</p>`; timer = setTimeout(carregar, 30000); return; }
   ks.forEach((k, i) => S[k] = info(js[i]));
   semRegistro = !!rs.erro;
-  if (!rs.erro) { rodadas = rs.itens || []; agora = rs.agora || Date.now(); }
+  if (!rs.erro) { rodadas = rs.itens || []; agora = rs.agora || Date.now(); if (rs.versao) $("versao").textContent = `Laertes ${rs.versao}`; }
   rodadas.forEach(r => {   // quem apertou: a fila principal só conta para a página
     if (!r.quem && /^(Hub|Simul)/.test(r.origem)) r.quem = ks.map(k => S[k].s).find(s => s.pedido_por && Math.abs(Number(s.inicio || 0) - r.inicio) < 12e4)?.pedido_por || "";
   });
