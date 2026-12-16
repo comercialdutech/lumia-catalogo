@@ -19,7 +19,7 @@
  header{display:flex;align-items:center;gap:16px}
  header a{color:var(--suave);text-decoration:none;font-size:14px}
  header a:hover{color:var(--texto)}
- h1{font-size:26px;font-weight:800;line-height:1;margin:0}
+ h1{font-size:clamp(28px,5vh,40px);font-weight:800;line-height:1;letter-spacing:-.015em;margin:0 0 clamp(14px,3.2vh,30px);padding-bottom:clamp(14px,3.2vh,30px);border-bottom:1px solid var(--borda)}
  .estado{margin-left:auto;font-size:14px;color:var(--suave);display:flex;align-items:center;gap:8px}
  .estado::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ok)}
  .estado.ocupado{color:var(--texto);font-weight:700}
@@ -101,14 +101,13 @@
  .erro{color:var(--erro)}
 
  @media (min-width:900px){#app{height:100dvh;overflow:hidden}}
- @media (min-width:900px) and (max-height:640px){.recentes h2{display:none}.bloco p{margin-bottom:8px}.bloco+.bloco{margin-top:14px;padding-top:14px}.folha .lembrete{margin-top:8px}.frase{font-size:26px}.numeros td{font-size:17px}}
- @media (max-width:899px){#tela{grid-template-columns:minmax(0,1fr)}.folha{order:-1}.fila{grid-template-columns:repeat(2,minmax(0,1fr))}.recentes{margin-top:18px}.registro{flex:none;max-height:340px}}
+ @media (min-width:900px) and (max-height:640px){.recentes h2{display:none}.bloco p{margin-bottom:8px}.bloco+.bloco{margin-top:14px;padding-top:14px}h1{font-size:26px;margin-bottom:12px;padding-bottom:12px}.folha .lembrete{margin-top:8px}.frase{font-size:26px}.numeros td{font-size:17px}}
+ @media (max-width:899px){#tela{grid-template-columns:minmax(0,1fr)}.acoes{display:contents}h1{order:-2;margin:0}.folha{order:-1}.bloco+.bloco{margin-top:0}.fila{grid-template-columns:repeat(2,minmax(0,1fr))}.recentes{margin-top:18px}.registro{flex:none;max-height:340px}}
  @media (prefers-reduced-motion:reduce){.gira{animation-duration:4s}.bt{transition:none}}
 </style></head><body>
 <div id="app">
   <header>
     <a href="../ecommerce/">Voltar</a>
-    <h1>Laertes</h1>
     <span class="estado" id="servidor" role="status"></span>
     <button class="tema-bt" data-tema-botao></button>
   </header>
@@ -291,6 +290,7 @@ function desenhar(){
   const atual = rodadas.find(x => x.id === escolhida) || rodadas[0];
   const topo = $("reg")?.scrollTop || 0, noFim = $("reg") ? $("reg").scrollHeight - $("reg").scrollTop - $("reg").clientHeight < 30 : true;
   tela.innerHTML = `<section class="acoes">
+      <h1>Laertes</h1>
       <div class="bloco"><h2>Faturar tudo</h2><p>Gera as notas, aplica o desconto e autoriza.</p>
         ${bt("ambas", "bt forte", "LUMIA e DUTECH")}
         <div class="par">${bt("lumia", "bt", "Só LUMIA")}${bt("dutech", "bt", "Só DUTECH")}</div></div>
