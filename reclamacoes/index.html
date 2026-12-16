@@ -129,11 +129,11 @@ async function dash(){
  const colunas=(titulo,campo,fmt)=>{const mx=Math.max(1,...d.meses.map(m=>m[campo]));
   return `<div class=quadro><h2>${titulo}</h2><div class=colunas>${d.meses.map((m,i)=>`<div title="${MES(m.nome)}: ${fmt(m[campo])}"><em>${m[campo]==mx||i==d.meses.length-1?fmt(m[campo]):''}</em><i style="height:${m[campo]/mx*130}px"></i><small>${MES(m.nome).slice(0,3)}</small></div>`).join('')}</div></div>`};
  const barras=(titulo,l,rotulo,campo,valor,clique)=>{const mx=Math.max(1,...l.map(x=>x[campo]));
-  return `<div class=quadro><h2>${titulo}</h2>${l.map(x=>`<div class="linha ${clique?'clica':''}" ${clique?`onclick="${clique(x)}"`:''} title="${e(rotulo(x))}: ${num(x.n)} reclamações · saiu ${brl(x.saiu)}"><span>${e(rotulo(x))}</span><div><i style="width:${x[campo]/mx*100}%"></i></div><b>${valor(x)}</b></div>`).join('')||'<small>sem dados</small>'}</div>`};
- v3.innerHTML=`<div class=tiles>${tile('Reclamações',num(a.total),vs('total'))}${tile('Saiu do nosso bolso',reais(a.saiu),vs('saiu'))}${tile('Terminam com reembolso nosso',a.pct+'%','<small>das fechadas</small>')}${tile('Perda média por reembolso',reais(a.media))}${tile('Abertas agora',num(a.abertas))}</div>
- <div class=grade>${colunas('Reclamações por mês','n',num)}${colunas('Dinheiro que saiu por mês','saiu',reais)}
+  return `<div class=quadro><h2>${titulo}</h2>${l.map(x=>`<div class="linha ${clique?'clica':''}" ${clique?`onclick="${clique(x)}"`:''} title="${e(rotulo(x))}: ${num(x.n)} reclamações"><span>${e(rotulo(x))}</span><div><i style="width:${x[campo]/mx*100}%"></i></div><b>${valor(x)}</b></div>`).join('')||'<small>sem dados</small>'}</div>`};
+ v3.innerHTML=`<div class=tiles>${tile('Reclamações',num(a.total),vs('total'))}${tile('Terminam com reembolso ao cliente',a.pct+'%','<small>das fechadas</small>')}${tile('Abertas agora',num(a.abertas))}</div>
+ <div class=grade>${colunas('Reclamações por mês','n',num)}
  ${barras('Por que reclamam',d.motivos,x=>x.nome,'n',x=>num(x.n))}${barras('Como terminam',d.fins,x=>x.nome,'n',x=>num(x.n))}
- ${barras('Produtos que mais custam',d.produtos,x=>x.titulo||x.nome,'saiu',x=>reais(x.saiu),x=>`sku.value='${e(x.nome)}';aba(1)`)}${barras('Por conta',d.contas,x=>x.nome,'n',x=>num(x.n)+' · '+reais(x.saiu))}</div>`}
+ ${barras('Produtos com mais reclamações',d.produtos,x=>x.titulo||x.nome,'n',x=>num(x.n),x=>`sku.value='${e(x.nome)}';aba(1)`)}${barras('Por conta',d.contas,x=>x.nome,'n',x=>num(x.n))}</div>`}
 function fechar(){ficha.style.display=veu.style.display='none'}
 function aba(n){ab=n;v1.style.display=n==1?'':'none';v2.style.display=n==2?'':'none';t1.className=n==1?'on':'';t2.className=n==2?'on':'';v3.style.display=n==3?'':'none';t3.className=n==3?'on':'';cards.style.display=n==3?'none':'';ir()}
 async function ir(){
@@ -154,7 +154,7 @@ async function ir(){
     <footer><div><small>${nos?'Responder até':'Prazo'}</small><strong>${x.prazo?hora(x.prazo):'sem prazo'}</strong></div><span class="pill ${d!=null&&d<=2?'ruim':''}">${falta}</span></footer><a class=ver target=_blank href="${venda(x)}" onclick="event.stopPropagation()">Ver no ML ↗</a></article>`};
   const linha=x=>`<tr class=l ${chave(x)}><td><span class="conta ${e(x.conta_nome)}">${e(x.conta_nome)}</span><td class=num>${dt(x.criada)}
     <td class=prod><b>${e(x.titulo||'—')}</b><small>${e(x.sku||'')}</small><td>${e(x.motivo||'')}<td><span class="pill ${tom(x.resolucao)}">${e(res(x.resolucao)||'fechada')}</span>
-    <td><b>${e(x.desfecho||x.auto||'—')}</b><small class=num>${x.saiu>0?'saiu do nosso '+brl(x.saiu):''}</small><small>${e([x.causa,x.responsavel].filter(Boolean).join(' · '))}</small></tr>`;
+    <td><b>${e(x.desfecho||x.auto||'—')}</b><small>${e([x.causa,x.responsavel].filter(Boolean).join(' · '))}</small></tr>`;
   const pos=document.getElementById('casos')?.scrollLeft||0;
   v1.innerHTML=(abertas.length?`<div class=titulo><h2>Abertas agora <em>${abertas.length}</em></h2><span class=setas><button onclick="rolar(-1)" aria-label="anteriores">‹</button><button onclick="rolar(1)" aria-label="próximas">›</button></span></div><div class=casos id=casos>${abertas.map(cartao).join('')}</div>`:'')
    +(fechadas.length?`<h2>Histórico <em>${fechadas.length}${l.length==500?' (mostrando as mais recentes)':''}</em></h2><div class=rolar><table><tr><th>Conta<th>Criada<th>Produto<th>Motivo<th>Resultado<th>Desfecho</tr>${fechadas.map(linha).join('')}</table></div>`:'')
@@ -163,9 +163,9 @@ async function ir(){
  }else{
   const l=await (await api('/api/analise?'+qs(1)+(K?'&k='+K:''))).json();const mx=Math.max(1,...l.map(x=>x.total));const p=document.getElementById('por').value;
   const titulos={produto:'Produto',motivo:'Motivo',causa:'Causa',mes:'Mês',conta:'Conta',ml:'Resultado do ML'};
-  an.innerHTML=`<div class=rolar><table><tr><th>${titulos[p]}<th>Reclamações<th>Abertas<th>Fechadas<th>Tratadas<th>Valor das vendas<th>Saiu do nosso<th>Custo lançado</tr>`+l.map(x=>`<tr class=l ${p=='produto'&&x.chave!='(sem SKU)'?`onclick="sku.value='${e(x.chave)}';aba(1)"`:''}>
+  an.innerHTML=`<div class=rolar><table><tr><th>${titulos[p]}<th>Reclamações<th>Abertas<th>Fechadas<th>Tratadas<th>Valor das vendas<th>Custo lançado</tr>`+l.map(x=>`<tr class=l ${p=='produto'&&x.chave!='(sem SKU)'?`onclick="sku.value='${e(x.chave)}';aba(1)"`:''}>
    <td class=prod><b>${e(p=='ml'?res(x.chave):p=='produto'?(x.titulo||x.chave):x.chave)}</b>${p=='produto'?`<small>${e(x.chave)}</small>`:''}<td><div class=medida><span class=b style="width:${x.total/mx*140}px"></span>${x.total}</div>
-   <td>${x.abertas}<td>${x.fechadas}<td>${x.tratadas}<td class=num>${brl(x.valor)}<td class=num>${brl(x.saiu)}<td class=num>${brl(x.custo)}</tr>`).join('')+'</table></div>';
+   <td>${x.abertas}<td>${x.fechadas}<td>${x.tratadas}<td class=num>${brl(x.valor)}<td class=num>${brl(x.custo)}</tr>`).join('')+'</table></div>';
  }}
 async function abrir(conta,id){
  const d=await (await api(`/api/ficha?conta=${encodeURIComponent(conta)}&id=${id}`)).json(),c=d.c;
@@ -177,7 +177,7 @@ async function abrir(conta,id){
  <h3>${e(c.titulo||'Produto sem identificação')}</h3><div class=sub>${c.sku?'SKU '+e(c.sku)+' · ':''}reclamação ${c.id}</div>
  <dl><dt>Motivo<dd>${e(c.motivo||'—')}${c.problema?'<br>'+e(c.problema):''}<dt>Situação<dd>${c.status=='opened'?(c.quem_age=='respondent'?'Aguardando nossa resposta':'Aguardando cliente / ML'):e(res(c.resolucao)||'fechada')}
  ${c.status=='opened'&&c.prazo?'<dt>Prazo<dd>'+hora(c.prazo):''}<dt>Venda<dd>${brl(c.valor)} · criada ${dt(c.criada)}<br><a target=_blank href="${venda(c)}">Abrir venda ${e(c.pedido||c.resource_id)} no ML ↗</a>
- <dt>Pelo ML<dd>${e(c.auto||'ainda em andamento')}${c.saiu>0?' · saiu do nosso '+brl(c.saiu):''}</dl>
+ <dt>Pelo ML<dd>${e(c.auto||'ainda em andamento')}</dl>
  <section><h4>Nosso registro</h4><div class=duas><div><label>Responsável</label><input id="f_resp" value="${e(c.responsavel||'')}"></div><div><label>Custo do caso (R$)</label><input id="f_custo" type="number" step="0.01" value="${c.custo??''}"></div>
  <div><label>Causa real</label><select id="f_causa">${op(CAUSAS,c.causa)}</select></div><div><label>Desfecho</label><select id="f_des">${op(DESF,c.desfecho).replace('<option></option>','<option value="">'+(c.auto?'automático: '+c.auto:'')+'</option>')}</select></div></div>
  <button onclick="salvar('${e(conta)}',${id})">Salvar</button></section>
