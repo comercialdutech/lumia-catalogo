@@ -4,26 +4,32 @@
 <style>
 *{box-sizing:border-box}body{font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif;margin:0;background:var(--fundo);color:var(--texto)}
 .wrap{max-width:1280px;margin:0 auto;padding:18px 18px 40px}
-header{max-width:1280px;margin:0 auto;padding:16px 18px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header .tabs{order:1}header>button{order:2}header{max-width:1280px;margin:0 auto;padding:16px 18px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 header h1{font-size:26px;margin:0;width:100%;order:3;letter-spacing:-.02em}
-#volta{color:var(--suave);text-decoration:none}#prog{margin-left:auto;color:var(--suave);font-size:12px}
+#volta{color:var(--suave);text-decoration:none;margin-right:auto}#prog{margin-left:auto;color:var(--suave);font-size:12px}
 button{cursor:pointer;border:1px solid transparent;border-radius:9px;padding:8px 14px;background:var(--am);color:var(--sobre-am);font:600 13px system-ui,"Segoe UI",sans-serif}
 button.sec{background:var(--sec);color:var(--sec-txt)}
 select,input,textarea{padding:8px 10px;border:1px solid var(--borda);border-radius:9px;font:inherit;background:var(--campo);color:var(--texto)}
 :focus-visible{outline:2px solid var(--am-txt);outline-offset:2px}a{color:var(--am-txt)}
 h2{font-size:15px;margin:22px 0 10px}h2 em{font-style:normal;font-weight:400;color:var(--suave);margin-left:4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:var(--cx);border:1px solid var(--borda);border-radius:14px;padding:12px 16px}
-.kpi b{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}.kpi span{color:var(--suave);font-size:12px}
+.kpi{cursor:pointer;text-align:left;font-weight:400;color:var(--texto);background:var(--cx);border:1px solid var(--borda);border-radius:14px;padding:12px 16px}
+.kpi:hover{border-color:var(--am)}.kpi.on{box-shadow:0 0 0 2px var(--am);border-color:var(--am)}.kpi b{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}.kpi span{color:var(--suave);font-size:12px}
 .kpi.alerta{border-color:var(--erro-borda);background:var(--erro-bg)}.kpi.alerta b{color:var(--erro)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
 .tabs{display:flex;background:var(--sec);border-radius:11px;padding:3px}.tabs button{background:none;color:var(--sec-txt)}.tabs button.on{background:var(--am);color:var(--sobre-am)}
-.casos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.caso{background:var(--cx);border:1px solid var(--borda);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.casos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px}
+.casos::-webkit-scrollbar{display:none}
+.titulo{display:flex;align-items:center;justify-content:space-between}.setas button{background:none;color:var(--suave);font-size:20px;line-height:1;padding:4px 10px;border:1px solid var(--borda);margin-left:6px}
+.caso{flex:0 0 240px;scroll-snap-align:start;background:var(--cx);border:1px solid var(--borda);border-radius:12px;padding:11px 12px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .caso:hover{border-color:var(--am)}.caso.nos{border-color:var(--erro);border-width:2px}
-.caso .topo,.caso footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.caso h3{font-size:14px;margin:4px 0 0}.caso p{margin:4px 0;flex:1}.caso footer{border-top:1px solid var(--linha);padding-top:10px}
+.caso .topo,.caso footer{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.caso .pill{font-size:11px;padding:1px 7px}
+.caso h3{font-size:13px;line-height:1.35;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.caso p{margin:2px 0;flex:1;font-size:13px}.caso footer{border-top:1px solid var(--linha);padding-top:8px}
 .caso footer small{display:block;color:var(--suave)}
+.ver{display:block;text-align:center;margin-top:6px;padding:6px;border-radius:8px;background:var(--sec);color:var(--sec-txt);text-decoration:none;font-weight:600;font-size:12px}
+.ver:hover{background:var(--am);color:var(--sobre-am)}
 .sub,small{color:var(--suave);font-size:12px}
 .conta{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--sec);color:var(--sec-txt)}.conta.LUMIA{background:var(--am);color:var(--sobre-am)}
 .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--sec);color:var(--sec-txt)}.pill:empty{display:none}
@@ -46,11 +52,10 @@ section textarea,.duas input,.duas select{width:100%}section>button{margin-top:8
 .entrar{max-width:320px;margin:40px auto;background:var(--cx);border:1px solid var(--borda);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
 @media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.duas{grid-template-columns:1fr}}
 </style></head><body>
-<header><a id="volta" href="../hub/" style="display:none">‹ Ferramentas</a><span id="prog"></span><button class="tema-bt" data-tema-botao></button><button onclick="atualizar()">Atualizar do ML</button><h1>Reclamações</h1></header>
+<header><a id="volta" href="../hub/" style="display:none">‹ Ferramentas</a><span id="prog"></span><span class="tabs"><button id="t1" class="on" onclick="aba(1)">Acompanhar</button> <button id="t2" onclick="aba(2)">Análise</button></span><button onclick="atualizar()">Atualizar do ML</button><h1>Reclamações</h1></header>
 <div class="wrap">
 <div class="cards" id="cards"></div>
 <div class="bar">
- <span class="tabs"><button id="t1" class="on" onclick="aba(1)">Acompanhar</button> <button id="t2" onclick="aba(2)">Análise</button></span>
  <select id="conta" onchange="ir()"><option value="">Todas as contas</option><option value="COMERCIAL DUTECH">DUTECH</option><option value="LUMIA3DSUPRIMENTO">LUMIA</option></select>
  <select id="status" onchange="ir()"><option value="">Abertas e fechadas</option><option value="opened">Abertas</option><option value="closed">Fechadas</option></select>
  <select id="tipo" onchange="ir()"><option value="mediations">Reclamação</option><option value="">Reclamação e devolução</option><option value="returns">Devolução</option></select>
@@ -67,8 +72,8 @@ section textarea,.duas input,.duas select{width:100%}section>button{margin-top:8
 <div id="veu" onclick="fechar()"></div>
 <div id="ficha"></div>
 <script>
-const CAUSAS=["Defeito de f\u00e1brica", "Embalagem", "Transporte", "An\u00fancio confuso", "Erro nosso", "Uso errado", "Comprador de m\u00e1-f\u00e9", "Outra"],DESF=["Reembolso total", "Reembolso parcial", "Troca", "Pe\u00e7a enviada", "Resolvido na conversa", "Perdida na media\u00e7\u00e3o", "Sem a\u00e7\u00e3o"];let ab=1;
-const RES={coverage_decision:'ML cobriu o cliente',warehouse_decision:'Decidido pelo Full (ML)',no_bpp:'A nosso favor (ML negou ao cliente)',
+const CAUSAS=["Defeito de f\u00e1brica", "Embalagem", "Transporte", "An\u00fancio confuso", "Erro nosso", "Uso errado", "Comprador de m\u00e1-f\u00e9", "Outra"],DESF=["Reembolso total", "Reembolso parcial", "Troca", "Pe\u00e7a enviada", "Resolvido na conversa", "Perdida na media\u00e7\u00e3o", "ML pagou", "Sem a\u00e7\u00e3o"];let ab=1;
+const RES={coverage_decision:'ML decidiu (Compra Garantida)',warehouse_decision:'Decidido pelo Full (ML)',no_bpp:'A nosso favor (ML negou ao cliente)',
  item_returned:'Produto devolvido',product_delivered:'Cliente recebeu e encerrou',payment_refunded:'Nós reembolsamos',
  prefered_to_keep_product:'Cliente ficou com o produto',timeout:'Encerrada por falta de resposta/tempo',user_risk:'A nosso favor (comprador de risco)',
  worked_out_with_seller:'Resolvido na conversa',opened_claim_by_mistake:'Cliente abriu por engano',seller_did_not_help:'Cliente diz que não ajudamos',
@@ -89,15 +94,19 @@ const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
 const brl=n=>'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2});
 const F=['conta','status','tipo','causa','de','ate','sku','q'];
 function qs(x){const p=new URLSearchParams();F.forEach(k=>{const v=document.getElementById(k).value;if(v)p.set(k,v)});if(x)p.set('por',document.getElementById('por').value);return p}
-function limpar(){F.forEach(k=>document.getElementById(k).value='');ir()}
+let K='';
+function cartaoTopo(k){if(!k)return limpar();K=K==k?'':k;ir()}
+function limpar(){K='';F.forEach(k=>document.getElementById(k).value='');tipo.value='mediations';ir()}
+const venda=x=>`https://www.mercadolivre.com.br/vendas/${encodeURIComponent(x.pedido||x.resource_id)}/detalhe`;
+function rolar(d){casos.scrollBy({left:d*500})}
 function fechar(){ficha.style.display=veu.style.display='none'}
 function aba(n){ab=n;v1.style.display=n==1?'':'none';v2.style.display=n==2?'':'none';t1.className=n==1?'on':'';t2.className=n==2?'on':'';ir()}
 async function ir(){
  const r=await (await api('/api/resumo?'+qs())).json();
- const kpi=(n,t,c='')=>`<div class="kpi ${n?c:''}"><b>${n}</b><span>${t}</span></div>`;
- cards.innerHTML=kpi(r.abertas,'abertas agora')+kpi(r.voce,'esperando resposta nossa','alerta')+kpi(r.vencendo,'vencem em até 2 dias','alerta')+kpi(r.semcausa,'fechadas sem causa')+kpi(r.total,'no filtro');
+ const kpi=(n,t,k,c='')=>`<button class="kpi ${n?c:''} ${k&&K==k?'on':''}" onclick="cartaoTopo('${k}')"><b>${n}</b><span>${t}</span></button>`;
+ cards.innerHTML=kpi(r.abertas,'abertas agora','abertas')+kpi(r.voce,'esperando resposta nossa','nos','alerta')+kpi(r.vencendo,'vencem em até 2 dias','vencendo','alerta')+kpi(r.semcausa,'fechadas sem causa','semcausa')+kpi(r.total,'no filtro (ver tudo)','');
  if(ab==1){
-  const l=await (await api('/api/lista?'+qs())).json();
+  const l=await (await api('/api/lista?'+qs()+(K?'&k='+K:''))).json();
   const abertas=l.filter(x=>x.status=='opened'),fechadas=l.filter(x=>x.status!='opened');
   const chave=x=>`onclick="abrir('${e(x.conta)}',${x.id})"`;
   const cartao=x=>{const nos=x.quem_age=='respondent',d=x.prazo?Math.floor((new Date(x.prazo)-Date.now())/864e5):null;
@@ -106,19 +115,21 @@ async function ir(){
     <div class=topo><span class="conta ${e(x.conta_nome)}">${e(x.conta_nome)}</span><span class="pill ${nos?'ruim':''}">${nos?'Responder':'Aguardando cliente / ML'}</span></div>
     <h3>${e(x.titulo||'Produto sem identificação')}</h3><div class=sub>${x.sku?'SKU '+e(x.sku)+' · ':''}${brl(x.valor)} · aberta em ${dt(x.criada)}</div>
     <p>${e(x.motivo||'Motivo não informado')}</p>
-    <footer><div><small>${nos?'Responder até':'Prazo'}</small><strong>${x.prazo?hora(x.prazo):'sem prazo'}</strong></div><span class="pill ${d!=null&&d<=2?'ruim':''}">${falta}</span></footer></article>`};
+    <footer><div><small>${nos?'Responder até':'Prazo'}</small><strong>${x.prazo?hora(x.prazo):'sem prazo'}</strong></div><span class="pill ${d!=null&&d<=2?'ruim':''}">${falta}</span></footer><a class=ver target=_blank href="${venda(x)}" onclick="event.stopPropagation()">Ver no ML ↗</a></article>`};
   const linha=x=>`<tr class=l ${chave(x)}><td><span class="conta ${e(x.conta_nome)}">${e(x.conta_nome)}</span><td class=num>${dt(x.criada)}
     <td class=prod><b>${e(x.titulo||'—')}</b><small>${e(x.sku||'')}</small><td>${e(x.motivo||'')}<td><span class="pill ${tom(x.resolucao)}">${e(res(x.resolucao)||'fechada')}</span>
-    <td>${x.causa||x.desfecho||x.responsavel?`<b>${e(x.causa||'—')}</b><small>${e([x.desfecho,x.responsavel].filter(Boolean).join(' · '))}</small>`:'<small>a preencher</small>'}</tr>`;
-  v1.innerHTML=(abertas.length?`<h2>Abertas agora <em>${abertas.length}</em></h2><div class=casos>${abertas.map(cartao).join('')}</div>`:'')
-   +(fechadas.length?`<h2>Histórico <em>${fechadas.length}${l.length==500?' (mostrando as mais recentes)':''}</em></h2><div class=rolar><table><tr><th>Conta<th>Criada<th>Produto<th>Motivo<th>Resultado<th>Nosso registro</tr>${fechadas.map(linha).join('')}</table></div>`:'')
+    <td><b>${e(x.desfecho||x.auto||'—')}</b><small class=num>${x.saiu>0?'saiu do nosso '+brl(x.saiu):''}</small><small>${e([x.causa,x.responsavel].filter(Boolean).join(' · '))}</small></tr>`;
+  const pos=document.getElementById('casos')?.scrollLeft||0;
+  v1.innerHTML=(abertas.length?`<div class=titulo><h2>Abertas agora <em>${abertas.length}</em></h2><span class=setas><button onclick="rolar(-1)" aria-label="anteriores">‹</button><button onclick="rolar(1)" aria-label="próximas">›</button></span></div><div class=casos id=casos>${abertas.map(cartao).join('')}</div>`:'')
+   +(fechadas.length?`<h2>Histórico <em>${fechadas.length}${l.length==500?' (mostrando as mais recentes)':''}</em></h2><div class=rolar><table><tr><th>Conta<th>Criada<th>Produto<th>Motivo<th>Resultado<th>Desfecho</tr>${fechadas.map(linha).join('')}</table></div>`:'')
    ||'<div class=vazio>Nenhuma reclamação com esse filtro.</div>';
+  const cx=document.getElementById('casos');if(cx){cx.style.scrollBehavior='auto';cx.scrollLeft=pos;cx.style.scrollBehavior=''}
  }else{
-  const l=await (await api('/api/analise?'+qs(1))).json();const mx=Math.max(1,...l.map(x=>x.total));const p=document.getElementById('por').value;
+  const l=await (await api('/api/analise?'+qs(1)+(K?'&k='+K:''))).json();const mx=Math.max(1,...l.map(x=>x.total));const p=document.getElementById('por').value;
   const titulos={produto:'Produto',motivo:'Motivo',causa:'Causa',mes:'Mês',conta:'Conta',ml:'Resultado do ML'};
-  an.innerHTML=`<div class=rolar><table><tr><th>${titulos[p]}<th>Reclamações<th>Abertas<th>Fechadas<th>Tratadas<th>Valor das vendas<th>Custo lançado</tr>`+l.map(x=>`<tr class=l ${p=='produto'&&x.chave!='(sem SKU)'?`onclick="sku.value='${e(x.chave)}';aba(1)"`:''}>
+  an.innerHTML=`<div class=rolar><table><tr><th>${titulos[p]}<th>Reclamações<th>Abertas<th>Fechadas<th>Tratadas<th>Valor das vendas<th>Saiu do nosso<th>Custo lançado</tr>`+l.map(x=>`<tr class=l ${p=='produto'&&x.chave!='(sem SKU)'?`onclick="sku.value='${e(x.chave)}';aba(1)"`:''}>
    <td class=prod><b>${e(p=='ml'?res(x.chave):p=='produto'?(x.titulo||x.chave):x.chave)}</b>${p=='produto'?`<small>${e(x.chave)}</small>`:''}<td><div class=medida><span class=b style="width:${x.total/mx*140}px"></span>${x.total}</div>
-   <td>${x.abertas}<td>${x.fechadas}<td>${x.tratadas}<td class=num>${brl(x.valor)}<td class=num>${brl(x.custo)}</tr>`).join('')+'</table></div>';
+   <td>${x.abertas}<td>${x.fechadas}<td>${x.tratadas}<td class=num>${brl(x.valor)}<td class=num>${brl(x.saiu)}<td class=num>${brl(x.custo)}</tr>`).join('')+'</table></div>';
  }}
 async function abrir(conta,id){
  const d=await (await api(`/api/ficha?conta=${encodeURIComponent(conta)}&id=${id}`)).json(),c=d.c;
@@ -127,9 +138,10 @@ async function abrir(conta,id){
  ficha.innerHTML=`<div class=cab><span class="conta ${e(c.conta_nome)}">${e(c.conta_nome)}</span><button class=sec onclick="fechar()">Fechar ✕</button></div>
  <h3>${e(c.titulo||'Produto sem identificação')}</h3><div class=sub>${c.sku?'SKU '+e(c.sku)+' · ':''}reclamação ${c.id}</div>
  <dl><dt>Motivo<dd>${e(c.motivo||'—')}${c.problema?'<br>'+e(c.problema):''}<dt>Situação<dd>${c.status=='opened'?(c.quem_age=='respondent'?'Aguardando nossa resposta':'Aguardando cliente / ML'):e(res(c.resolucao)||'fechada')}
- ${c.status=='opened'&&c.prazo?'<dt>Prazo<dd>'+hora(c.prazo):''}<dt>Venda<dd>${brl(c.valor)} · criada ${dt(c.criada)}<br><a target=_blank href="https://www.mercadolivre.com.br/vendas/${e(c.resource_id)}/detalhe">Abrir venda ${e(c.resource_id)} no ML ↗</a></dl>
+ ${c.status=='opened'&&c.prazo?'<dt>Prazo<dd>'+hora(c.prazo):''}<dt>Venda<dd>${brl(c.valor)} · criada ${dt(c.criada)}<br><a target=_blank href="${venda(c)}">Abrir venda ${e(c.pedido||c.resource_id)} no ML ↗</a>
+ <dt>Pelo ML<dd>${e(c.auto||'ainda em andamento')}${c.saiu>0?' · saiu do nosso '+brl(c.saiu):''}</dl>
  <section><h4>Nosso registro</h4><div class=duas><div><label>Responsável</label><input id="f_resp" value="${e(c.responsavel||'')}"></div><div><label>Custo do caso (R$)</label><input id="f_custo" type="number" step="0.01" value="${c.custo??''}"></div>
- <div><label>Causa real</label><select id="f_causa">${op(CAUSAS,c.causa)}</select></div><div><label>Desfecho</label><select id="f_des">${op(DESF,c.desfecho)}</select></div></div>
+ <div><label>Causa real</label><select id="f_causa">${op(CAUSAS,c.causa)}</select></div><div><label>Desfecho</label><select id="f_des">${op(DESF,c.desfecho).replace('<option></option>','<option value="">'+(c.auto?'automático: '+c.auto:'')+'</option>')}</select></div></div>
  <button onclick="salvar('${e(conta)}',${id})">Salvar</button></section>
  <section><h4>Observações da equipe</h4><textarea id="n_t" rows=2 placeholder="anotação"></textarea><button class=sec onclick="nota('${e(conta)}',${id})">Adicionar</button>
  ${d.notas.map(n=>`<div class=msg><small>${e(n.quando)} ${e(n.autor)}</small>${e(n.texto)}</div>`).join('')}</section>
