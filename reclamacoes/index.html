@@ -40,6 +40,10 @@ label{display:block;font-size:12px;margin-top:8px;color:#475569}#ficha select,#f
 <div id="ficha"></div>
 <script>
 const CAUSAS=["Defeito de f\u00e1brica", "Embalagem", "Transporte", "An\u00fancio confuso", "Erro nosso", "Uso errado", "Comprador de m\u00e1-f\u00e9", "Outra"],DESF=["Reembolso total", "Reembolso parcial", "Troca", "Pe\u00e7a enviada", "Resolvido na conversa", "Perdida na media\u00e7\u00e3o", "Sem a\u00e7\u00e3o"];let ab=1;
+const RES={coverage_decision:'ML cobriu o cliente',warehouse_decision:'Decidido pelo Full (ML)',no_bpp:'A nosso favor (ML negou ao cliente)',
+ item_returned:'Produto devolvido',product_delivered:'Cliente recebeu e encerrou',payment_refunded:'Nós reembolsamos',
+ prefered_to_keep_product:'Cliente ficou com o produto',timeout:'Encerrada por falta de resposta/tempo',user_risk:'A nosso favor (comprador de risco)'};
+const res=r=>RES[r]||r;
 const API=location.hostname.endsWith('github.io')?'https://reclamacoes-187-41-107-183.sslip.io':'';
 if(API)volta.style.display='';
 async function api(u,o={}){
@@ -62,10 +66,10 @@ async function ir(){
   const l=await (await api('/api/lista?'+qs())).json();
   v1.innerHTML='<table><tr><th>Conta<th>Criada<th>Produto<th>Motivo<th>Status<th>Prazo<th>Causa<th>Desfecho<th>Responsável</tr>'+l.map(x=>{
    const venc=x.status=='opened'&&x.prazo&&x.prazo.slice(0,10)<=new Date(Date.now()+2*864e5).toISOString().slice(0,10);
-   return `<tr class=l onclick="abrir('${e(x.conta)}',${x.id})"><td>${e(x.conta_nome)}<td>${dt(x.criada)}<td>${e(x.sku||'')} ${e((x.titulo||'').slice(0,50))}<td>${e(x.motivo||'')}<td><span class="tag ${x.status=='opened'?'ab':'fe'}">${x.status=='opened'?(x.quem_age=='respondent'?'aguarda nós':'aguarda cliente'):e(x.resolucao||'fechada')}</span><td>${x.status=='opened'?`<span class="tag ${venc?'venc':''}">${dt(x.prazo)}</span>`:''}<td>${e(x.causa||'')}<td>${e(x.desfecho||'')}<td>${e(x.responsavel||'')}</tr>`}).join('')+'</table>';
+   return `<tr class=l onclick="abrir('${e(x.conta)}',${x.id})"><td>${e(x.conta_nome)}<td>${dt(x.criada)}<td>${e(x.sku||'')} ${e((x.titulo||'').slice(0,50))}<td>${e(x.motivo||'')}<td><span class="tag ${x.status=='opened'?'ab':'fe'}">${x.status=='opened'?(x.quem_age=='respondent'?'aguarda nós':'aguarda cliente'):e(res(x.resolucao)||'fechada')}</span><td>${x.status=='opened'?`<span class="tag ${venc?'venc':''}">${dt(x.prazo)}</span>`:''}<td>${e(x.causa||'')}<td>${e(x.desfecho||'')}<td>${e(x.responsavel||'')}</tr>`}).join('')+'</table>';
  }else{
   const l=await (await api('/api/analise?'+qs(1))).json();const mx=Math.max(1,...l.map(x=>x.total));const p=document.getElementById('por').value;
-  an.innerHTML='<table><tr><th>'+p+'<th>Total<th><th>Abertas<th>Fechadas<th>Tratadas (com desfecho)<th>Valor das vendas<th>Custo lançado</tr>'+l.map(x=>`<tr class=l ${p=='produto'&&x.chave!='(sem SKU)'?`onclick="sku.value='${e(x.chave)}';aba(1)"`:''}><td>${e(x.chave)} ${p=='produto'?e((x.titulo||'').slice(0,45)):''}<td>${x.total}<td><span class=b style="width:${x.total/mx*120}px"></span><td>${x.abertas}<td>${x.fechadas}<td>${x.tratadas}<td>${brl(x.valor)}<td>${brl(x.custo)}</tr>`).join('')+'</table>';
+  an.innerHTML='<table><tr><th>'+p+'<th>Total<th><th>Abertas<th>Fechadas<th>Tratadas (com desfecho)<th>Valor das vendas<th>Custo lançado</tr>'+l.map(x=>`<tr class=l ${p=='produto'&&x.chave!='(sem SKU)'?`onclick="sku.value='${e(x.chave)}';aba(1)"`:''}><td>${e(p=='ml'?res(x.chave):x.chave)} ${p=='produto'?e((x.titulo||'').slice(0,45)):''}<td>${x.total}<td><span class=b style="width:${x.total/mx*120}px"></span><td>${x.abertas}<td>${x.fechadas}<td>${x.tratadas}<td>${brl(x.valor)}<td>${brl(x.custo)}</tr>`).join('')+'</table>';
  }}
 async function abrir(conta,id){
  const d=await (await api(`/api/ficha?conta=${encodeURIComponent(conta)}&id=${id}`)).json(),c=d.c;
@@ -73,7 +77,7 @@ async function abrir(conta,id){
  ficha.style.display='block';
  ficha.innerHTML=`<button class=sec onclick="ficha.style.display='none'" style="float:right">Fechar</button><h3>${e(c.conta_nome)} · reclamação ${c.id}</h3>
  <div><b>${e(c.sku||'')}</b> ${e(c.titulo||'')}</div><div>Pedido ${e(c.resource_id)} · ${brl(c.valor)} · criada ${dt(c.criada)}</div>
- <div>Motivo: ${e(c.motivo||'')} ${c.problema?'— '+e(c.problema):''}</div><div>Status: ${e(c.status)} ${c.resolucao?'· ML: '+e(c.resolucao):''} ${c.prazo?'· prazo '+dt(c.prazo):''}</div>
+ <div>Motivo: ${e(c.motivo||'')} ${c.problema?'— '+e(c.problema):''}</div><div>Status: ${e(c.status)} ${c.resolucao?'· ML: '+e(res(c.resolucao)):''} ${c.prazo?'· prazo '+dt(c.prazo):''}</div>
  <div><a target=_blank href="https://www.mercadolivre.com.br/vendas/${e(c.resource_id)}/detalhe">Abrir venda no ML</a></div>
  <label>Responsável</label><input id="f_resp" value="${e(c.responsavel||'')}">
  <label>Causa real</label><select id="f_causa">${op(CAUSAS,c.causa)}</select>
