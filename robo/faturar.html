@@ -27,20 +27,20 @@
  #tela{flex:1;min-height:0;display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:clamp(18px,3vw,48px)}
 
  /* acoes */
- .acoes{display:flex;flex-direction:column;gap:10px;min-height:0}
- .bt{width:100%;border-radius:12px;padding:clamp(10px,1.7vh,15px) 16px;font-weight:700;text-align:center;border:1.5px solid var(--texto);transition:background .12s,color .12s}
+ .acoes{display:flex;flex-direction:column;min-height:0}
+ .bloco h2{font-size:19px;font-weight:800;line-height:1.2;margin:0}
+ .bloco p{margin:4px 0 clamp(10px,2vh,18px);font-size:14.5px;color:var(--suave)}
+ .bloco+.bloco{margin-top:clamp(18px,4.4vh,44px);padding-top:clamp(18px,4.4vh,44px);border-top:1px solid var(--borda)}
+ .bt{width:100%;border-radius:12px;padding:clamp(9px,1.6vh,14px) 16px;font-weight:700;text-align:center;border:1.5px solid var(--texto);transition:background .12s,color .12s}
  .bt:hover:enabled{background:var(--texto);color:var(--fundo)}
- .bt.forte{background:var(--am);border-color:var(--am);color:var(--sobre-am);font-size:18px;font-weight:800;padding-block:clamp(15px,2.9vh,25px)}
+ .bt.forte{background:var(--am);border-color:var(--am);color:var(--sobre-am);font-size:17px;font-weight:800;padding-block:clamp(12px,2.3vh,20px)}
  .bt.forte:hover:enabled{filter:brightness(.95);background:var(--am);color:var(--sobre-am)}
- .par{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .par{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
  button:disabled{opacity:.4;cursor:not-allowed}
- .manual{margin-top:clamp(6px,1.8vh,20px);padding-top:clamp(12px,2.2vh,22px);border-top:1px solid var(--borda)}
- .manual p{margin:9px 0 0;font-size:13.5px;color:var(--suave)}
- .lembrete{background:var(--ic-bg);color:var(--texto);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;line-height:1.35}
- .manual .lembrete{margin-top:10px}
- .outras{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--suave)}
- .outras button{text-decoration:underline;text-decoration-color:var(--borda);text-underline-offset:4px;padding:4px 0}
- .outras button:hover:enabled{color:var(--texto);text-decoration-color:currentColor}
+ .lembrete{background:var(--ic-bg);color:var(--texto);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;line-height:1.4}
+ .bloco .lembrete{margin-top:12px}
+ .simular{margin-top:auto;padding-top:14px;font-size:14px;color:var(--suave)}
+ .simular button{color:var(--texto);font-weight:700;text-decoration:underline;text-decoration-color:var(--am);text-decoration-thickness:3px;text-underline-offset:5px}
 
  /* resultado */
  .folha{background:var(--cx);border-radius:20px;padding:clamp(18px,3.4vh,36px) clamp(20px,2.8vw,42px);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
@@ -56,14 +56,14 @@
  .numeros .zero{color:var(--seta);font-weight:400}
  .extra{margin:10px 0 0;font-size:14px;color:var(--suave)}
  .pend{margin-top:clamp(12px,2.4vh,26px);min-height:0}
- .pend h2{font-size:16px;font-weight:800;margin:0 0 4px;color:var(--erro)}
- .pend p{margin:0;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .pend p b{font-variant-numeric:tabular-nums}
+ .pend h2{font-size:17px;font-weight:800;margin:0;color:var(--erro)}
  .folha .lembrete{margin-top:14px;align-self:flex-start}
- .registro{flex:1 1 0;min-height:84px;margin-top:clamp(10px,2.2vh,24px);background:var(--fundo);border-radius:12px;padding:12px 16px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
- .registro ol{list-style:none;margin:0 0 12px;padding:0 0 10px;columns:2;column-gap:30px;font-size:13.5px;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--borda)}
- .registro li{padding:2px 0;break-inside:avoid}
- .registro pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0;color:var(--rotulo)}
+ .registro{flex:1 1 0;min-height:84px;margin-top:clamp(12px,2.6vh,28px);background:var(--fundo);border-radius:14px;padding:clamp(12px,2.2vh,22px) clamp(16px,1.6vw,26px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+   font:13.5px/1.9 ui-monospace,Consolas,monospace;color:var(--rotulo)}
+ .registro ol{list-style:none;margin:0;padding:0}
+ .registro ol+pre{margin-top:18px;padding-top:18px;border-top:1px solid var(--borda)}
+ .registro li{white-space:pre-wrap}
+ .registro pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0}
  .recentes{padding-top:clamp(12px,2.2vh,24px)}
  .recentes h2{font-size:14px;font-weight:400;color:var(--suave);margin:0 0 6px}
  .fila{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -83,8 +83,8 @@
  .erro{color:var(--erro)}
 
  @media (min-width:900px){#app{height:100dvh;overflow:hidden}}
- @media (min-width:900px) and (max-height:640px){.recentes h2,.manual p{display:none}.folha .lembrete{margin-top:8px}.frase{font-size:26px}.numeros td{font-size:17px}}
- @media (max-width:899px){#tela{grid-template-columns:minmax(0,1fr)}.folha{order:-1}.fila{grid-template-columns:repeat(2,minmax(0,1fr))}.recentes{margin-top:18px}.pend p{white-space:normal}.registro{flex:none;max-height:340px}.registro ol{columns:1}}
+ @media (min-width:900px) and (max-height:640px){.recentes h2{display:none}.bloco p{margin-bottom:8px}.bloco+.bloco{margin-top:14px;padding-top:14px}.folha .lembrete{margin-top:8px}.frase{font-size:26px}.numeros td{font-size:17px}}
+ @media (max-width:899px){#tela{grid-template-columns:minmax(0,1fr)}.folha{order:-1}.fila{grid-template-columns:repeat(2,minmax(0,1fr))}.recentes{margin-top:18px}.registro{flex:none;max-height:340px}}
  @media (prefers-reduced-motion:reduce){.gira{animation-duration:4s}.bt{transition:none}}
 </style></head><body>
 <div id="app">
@@ -118,8 +118,6 @@ const R = {
   dutech: ["faturar_dutech", "Faturar DUTECH", "Faturar TODOS os aprovados da DUTECH?\n\nNota autorizada não se desfaz."],
   manual: ["faturar_manual", "Faturar manual", "Aplicar o desconto em TODAS as notas pendentes da LUMIA e da DUTECH?\n\nNão gera nem autoriza nota. Depois você confere e autoriza na Olist."],
   teste:  ["faturar_teste", "Simular", ""],
-  um_l:   ["faturar_um_lumia", "Faturar 1 pedido LUMIA", "Gerar e AUTORIZAR a NF-e de UM pedido aprovado da LUMIA? (nota autorizada não se desfaz)"],
-  um_d:   ["faturar_um_dutech", "Faturar 1 pedido DUTECH", "Gerar e AUTORIZAR a NF-e de UM pedido aprovado da DUTECH? (nota autorizada não se desfaz)"],
 };
 let timer = null, S = {}, rodadas = [], semRegistro = false, escolhida = null, agora = Date.now();
 
@@ -203,16 +201,13 @@ function extras(r){
 }
 
 function pendencias(r){
-  const todas = probs(r);
-  if (!todas.length) return "";
-  const nf = todas.map(p => p.match(/^NF (\d+) (?:sem desconto|desconto [\d.,]+) \(esperado/)?.[1]).filter(Boolean);
-  const resto = todas.filter(p => !/^NF \d+ (?:sem desconto|desconto [\d.,]+) \(esperado/.test(p));
-  const linhas = [];
-  if (nf.length) linhas.push(nf.length > 2 ? `${nf.length} notas sem o desconto certo: <b>${nf.slice(0, 5).join(", ")}</b>${nf.length > 5 ? ` e mais ${nf.length - 5}` : ""}`
-    : `Sem o desconto certo: <b>${nf.join(", ")}</b>`);
-  linhas.push(...resto.slice(0, 2).map(esc));
-  if (resto.length > 2) linhas.push(`e mais ${resto.length - 2}`);
-  return `<section class="pend"><h2>${pl(todas.length, "pendência", "pendências")} nesta rodada</h2>${linhas.map(l => `<p>${l}</p>`).join("")}</section>`;
+  const n = probs(r).length;
+  return n ? `<section class="pend"><h2>${pl(n, "pendência", "pendências")} nesta rodada</h2></section>` : "";
+}
+// "NF 013387 desconto 46,04 (esperado 60,90)" -> colunas alinhadas, uma nota por linha
+function linha(p){
+  const m = p.match(/^NF (\d+) (?:sem desconto|desconto ([\d.,]+)) \(esperado ([\d.,]+)\)$/);
+  return m ? `NF ${m[1]}   ${(m[2] ? `desconto ${m[2]}` : "sem desconto").padEnd(16)}   certo ${m[3]}` : p;
 }
 
 function resultado(){
@@ -237,11 +232,13 @@ function ver(id){ escolhida = id === rodadas[0]?.id ? null : id; desenhar(); }
 
 /* registro do robô: fica dentro da folha e só ele rola */
 const logs = {};
+const semResumo = l => { const i = l.search(/^={20,}\s*$(?![\s\S]*^={20,}\s*$)/m); return i >= 0 ? l.slice(0, i).trim() : l; };   // a lista acima já traz o resumo
 function registro(r, vivo, aoVivo){
   if (vivo) return `<pre>${esc(aoVivo || "O registro aparece aqui quando a rodada terminar.")}</pre>`;
   const d = r.dados || {}, lista = [...probs(r), ...(d.pedidos || []), ...(d.sem_prazo || []).map(x => `Sem prazo: ${x}`)];
   if (logs[r.id] === undefined) buscarLog(r.id);
-  return `${lista.length ? `<ol>${lista.map(p => `<li>${esc(p)}</li>`).join("")}</ol>` : ""}<pre>${esc(logs[r.id] ?? "Carregando…")}</pre>`;
+  const texto = lista.length ? semResumo(logs[r.id] ?? "Carregando…") : logs[r.id] ?? "Carregando…";
+  return `${lista.length ? `<ol>${lista.map(p => `<li>${esc(linha(p))}</li>`).join("")}</ol>` : ""}${texto ? `<pre>${esc(texto)}</pre>` : ""}`;
 }
 async function buscarLog(id){
   logs[id] = "Carregando…";
@@ -258,16 +255,17 @@ function desenhar(){
   const sv = $("servidor");
   sv.className = "estado" + (ocupado ? " ocupado" : "");
   sv.textContent = !ocupado ? "Servidor livre" : meu && S[meu].s.estado === "pedido" ? "Na fila, começa em até 1 minuto" : `Rodando: ${outra ? outra.origem : R[meu][1]}`;
-  const bt = (k, c) => `<button class="${c}" ${ocupado ? "disabled" : ""} onclick="pedir('${k}')">${k === meu ? '<span class="gira"></span>' : ""}${R[k][1]}</button>`;
+  const bt = (k, c, nome) => `<button class="${c}" ${ocupado ? "disabled" : ""} onclick="pedir('${k}')">${k === meu ? '<span class="gira"></span>' : ""}${nome}</button>`;
   const atual = rodadas.find(x => x.id === escolhida) || rodadas[0];
   const topo = $("reg")?.scrollTop || 0, noFim = $("reg") ? $("reg").scrollHeight - $("reg").scrollTop - $("reg").clientHeight < 30 : true;
   tela.innerHTML = `<section class="acoes">
-      ${bt("ambas", "bt forte")}
-      <div class="par">${bt("lumia", "bt").replace("Faturar LUMIA", "LUMIA")}${bt("dutech", "bt").replace("Faturar DUTECH", "DUTECH")}</div>
-      <div class="manual">${bt("manual", "bt")}
-        <p>Você gera as notas na Olist, ele aplica o desconto nas pendentes das duas empresas e você autoriza.</p>
+      <div class="bloco"><h2>Faturar tudo</h2><p>Gera as notas, aplica o desconto e autoriza.</p>
+        ${bt("ambas", "bt forte", "LUMIA e DUTECH")}
+        <div class="par">${bt("lumia", "bt", "Só LUMIA")}${bt("dutech", "bt", "Só DUTECH")}</div></div>
+      <div class="bloco"><h2>Faturar manual</h2><p>Só aplica o desconto nas já geradas.</p>
+        ${bt("manual", "bt", "Aplicar desconto")}
         <div class="lembrete">${LEMBRETE}</div></div>
-      <div class="outras">${bt("teste", "")}${bt("um_l", "")}${bt("um_d", "")}</div>
+      <div class="simular">${bt("teste", "", "Simular")} mostra o que sairia, sem gerar nada.</div>
     </section>${resultado()}`;
   const reg = $("reg");   // a tela se atualiza sozinha: mantém a rolagem onde estava; rodando, acompanha o fim
   if (reg && atual) reg.scrollTop = rodando(atual) ? (regDe !== atual.id || noFim ? reg.scrollHeight : topo) : regDe === atual.id ? topo : 0;
