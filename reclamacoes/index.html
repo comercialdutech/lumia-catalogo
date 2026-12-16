@@ -42,7 +42,9 @@ label{display:block;font-size:12px;margin-top:8px;color:#475569}#ficha select,#f
 const CAUSAS=["Defeito de f\u00e1brica", "Embalagem", "Transporte", "An\u00fancio confuso", "Erro nosso", "Uso errado", "Comprador de m\u00e1-f\u00e9", "Outra"],DESF=["Reembolso total", "Reembolso parcial", "Troca", "Pe\u00e7a enviada", "Resolvido na conversa", "Perdida na media\u00e7\u00e3o", "Sem a\u00e7\u00e3o"];let ab=1;
 const RES={coverage_decision:'ML cobriu o cliente',warehouse_decision:'Decidido pelo Full (ML)',no_bpp:'A nosso favor (ML negou ao cliente)',
  item_returned:'Produto devolvido',product_delivered:'Cliente recebeu e encerrou',payment_refunded:'Nós reembolsamos',
- prefered_to_keep_product:'Cliente ficou com o produto',timeout:'Encerrada por falta de resposta/tempo',user_risk:'A nosso favor (comprador de risco)'};
+ prefered_to_keep_product:'Cliente ficou com o produto',timeout:'Encerrada por falta de resposta/tempo',user_risk:'A nosso favor (comprador de risco)',
+ worked_out_with_seller:'Resolvido na conversa',opened_claim_by_mistake:'Cliente abriu por engano',seller_did_not_help:'Cliente diz que não ajudamos',
+ item_changed:'Produto trocado',change_expired:'Prazo da troca venceu',return_expired:'Prazo da devolução venceu',other:'Outro'};
 const res=r=>RES[r]||r;
 const API=location.hostname.endsWith('github.io')?'https://reclamacoes-187-41-107-183.sslip.io':'';
 if(API)volta.style.display='';
