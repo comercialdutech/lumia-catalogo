@@ -78,6 +78,8 @@
 
 <script>
 const PROXY = "https://estoque-olist.dutech.workers.dev";
+const FILA_MANUAL = "https://faturar-loja.dutech.workers.dev";   // fila do Faturar manual (16/12/2026)
+const LEMBRETE = "ATENÇÃO: NÃO ESQUEÇA DE AUTORIZAR AS NOTAS MANUALMENTE";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const cab = () => ({authorization: `Bearer ${localStorage.usuario || ""}:${localStorage.senha || ""}`});
 const $ = id => document.getElementById(id);
@@ -89,6 +91,7 @@ const R = {
   lumia:  ["faturar_lumia", "Faturar LUMIA", "Faturar TODOS os aprovados da LUMIA e cancelar as origens na DUTECH?\n\nNota autorizada não se desfaz."],
   dutech: ["faturar_dutech", "Faturar DUTECH", "Faturar TODOS os aprovados da DUTECH?\n\nNota autorizada não se desfaz."],
   teste:  ["faturar_teste", "Simular", ""],
+  manual: ["faturar_manual", "Faturar manual", "Aplicar o desconto em TODAS as notas pendentes da LUMIA e da DUTECH?\n\nNão gera nem autoriza nota. Depois você confere e autoriza na Olist."],
   um_l:   ["faturar_um_lumia", "UM pedido · LUMIA", "Gerar e AUTORIZAR a NF-e de UM pedido aprovado da LUMIA? (nota autorizada não se desfaz)"],
   um_d:   ["faturar_um_dutech", "UM pedido · DUTECH", "Gerar e AUTORIZAR a NF-e de UM pedido aprovado da DUTECH? (nota autorizada não se desfaz)"],
 };
@@ -104,6 +107,13 @@ function entrar(){ localStorage.usuario = $("u").value.trim(); localStorage.senh
 
 async function api(nome, post){
   let r;
+  if (nome === "faturar_manual") {   // se essa fila falhar, o resto da página continua
+    try {
+      r = await fetch(`${FILA_MANUAL}/${post ? "pedir" : "situacao"}?fila=manual`, {method: post ? "POST" : "GET", headers: cab(), cache: "no-store"});
+      const j = await r.json();
+      return post ? j : {situacao: j.erro ? {} : j};
+    } catch { return post ? {erro: "sem conexão com a fila do manual"} : {situacao: {}}; }
+  }
   try { r = await fetch(`${PROXY}/?robo=${nome}`, {method: post ? "POST" : "GET", headers: cab(), cache: "no-store"}); }
   catch { return {erro: "sem conexão"}; }
   if (r.status === 401) { telaLogin("usuário ou senha inválidos"); return null; }
@@ -128,7 +138,7 @@ function ultimo(k){
 
 function botao(k, classe, ocupado){
   const {vivo, s} = S[k];
-  if (vivo) return `<button class="${classe} ativo" disabled><span class="gira"></span>${s.estado === "pedido" ? "Na fila…" : "Faturando… aguarde"}</button>`;
+  if (vivo) return `<button class="${classe} ativo" disabled><span class="gira"></span>${s.estado === "pedido" ? "Na fila…" : k === "manual" ? "Aplicando desconto… aguarde" : "Faturando… aguarde"}</button>`;
   return `<button class="${classe}" ${ocupado ? "disabled" : ""} onclick="pedir('${k}')">${R[k][1]}</button>`;
 }
 
@@ -165,6 +175,7 @@ function resultado(){
     <div class="res-top"><b>${R[k][1]}</b>${selo}</div>
     <div class="ult">${s.pedido_por ? `pedido por ${esc(s.pedido_por)} em ${hora(s.pedido_em)}` : ""}${s.fim && !vivo ? ` · terminou ${hora(s.fim)}` : ""}</div>
     ${corpo}
+    ${k === "manual" && !vivo ? `<div class="alerta" style="margin:10px 0 0"><b>${LEMBRETE}</b></div>` : ""}
     ${s.log ? `<details class="log${erro ? " erro" : ""}" ${aberto ? "open" : ""} ontoggle="abertoLog=this.open">
       <summary>Ver log técnico do robô</summary><pre id="log">${esc(s.log)}</pre></details>` : ""}</div>`;
 }
@@ -198,6 +209,10 @@ async function carregar(){
         <div class="cx"><h2>Simulação</h2><p class="desc">não emite nada</p>
           ${botao("teste", "b3", ocupado)}<div class="ult">${ultimo("teste")}</div></div>
       </div>
+      <div class="cx" style="margin-top:10px"><h2>Faturar manual</h2>
+        <p class="desc">você gera as notas na Olist → ele só aplica o desconto em todas as pendentes (LUMIA e DUTECH) → você autoriza</p>
+        ${botao("manual", "b2", ocupado)}<div class="ult">${ultimo("manual")}</div>
+        <div class="alerta" style="margin:8px 0 0"><b>${LEMBRETE}</b></div></div>
       <details class="avanc" ${abertoAvanc ? "open" : ""} ontoggle="abertoAvanc=this.open"><summary>Avançado: faturar UM pedido</summary>
         <div class="grade2">${["um_l", "um_d"].map(k => `<div>${botao(k, "b3", ocupado)}<div class="ult">${ultimo(k)}</div></div>`).join("")}</div>
       </details>
