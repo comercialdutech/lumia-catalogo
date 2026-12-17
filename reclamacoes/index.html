@@ -66,11 +66,11 @@ section textarea,.duas input,.duas select{width:100%}section>button{margin-top:8
 .entrar{grid-column:1/-1;width:320px;margin:40px auto;background:var(--cx);border:1px solid var(--borda);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
 @media(max-width:800px){.wrap{grid-template-columns:1fr}aside{position:static}.grade{grid-template-columns:1fr}}@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.duas{grid-template-columns:1fr}}
 </style></head><body>
-<header><a id="volta" href="../hub/" style="display:none">‹ Ferramentas</a><span id="prog"></span><span class="tabs"><button id="t3" onclick="aba(3)">Dashboard</button> <button id="t1" class="on" onclick="aba(1)">Acompanhar</button> <button id="t2" onclick="aba(2)">Análise</button></span><button onclick="atualizar()">Atualizar do ML</button><h1>Reclamações</h1></header>
+<header><a id="volta" href="../hub/" style="display:none">‹ Ferramentas</a><span id="prog"></span><span class="tabs"><button id="t3" onclick="aba(3)">Dashboard</button> <button id="t1" class="on" onclick="aba(1)">Acompanhar</button> <button id="t2" onclick="aba(2)">Análise</button></span><button onclick="atualizar()">Atualizar agora</button><h1>Reclamações</h1></header>
 <div class="wrap">
 <aside>
  <label>Período</label><select id="periodo" onchange="periodoMuda()"><option value="">Todo o histórico</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option></select>
- <label>Conta</label><select id="conta" onchange="ir()"><option value="">Todas as contas</option><option value="COMERCIAL DUTECH">DUTECH</option><option value="LUMIA3DSUPRIMENTO">LUMIA</option></select>
+ <label>Conta</label><select id="conta" onchange="ir()"><option value="">Todas as contas</option><option value="COMERCIAL DUTECH">DUTECH</option><option value="LUMIA3DSUPRIMENTO">LUMIA</option><option value="SH DUTECH">Shopee DUTECH</option><option value="TT DUTECH">TikTok DUTECH</option><option value="TT LUMIA">TikTok LUMIA</option></select>
  <label>Situação</label><select id="status" onchange="ir()"><option value="">Abertas e fechadas</option><option value="opened">Abertas</option><option value="closed">Fechadas</option></select>
  <label>Tipo</label><select id="tipo" onchange="ir()"><option value="mediations">Reclamação</option><option value="">Reclamação e devolução</option><option value="returns">Devolução</option></select>
  <label>Causa real</label><select id="causa" onchange="ir()"><option value="">Qualquer causa</option><option>Defeito de fábrica</option><option>Embalagem</option><option>Transporte</option><option>Anúncio confuso</option><option>Erro nosso</option><option>Uso errado</option><option>Comprador de má-fé</option><option>Outra</option></select>
@@ -84,7 +84,7 @@ section textarea,.duas input,.duas select{width:100%}section>button{margin-top:8
 <div class="cards" id="cards"></div>
 <div id="v1"></div>
 <div id="v2" style="display:none"><div class="bar">Agrupar por:
- <select id="por" onchange="ir()"><option value="produto">Produto (SKU)</option><option value="motivo">Motivo</option><option value="causa">Causa</option><option value="mes">Mês</option><option value="conta">Conta</option><option value="ml">Resultado do ML</option></select></div>
+ <select id="por" onchange="ir()"><option value="produto">Produto (SKU)</option><option value="motivo">Motivo</option><option value="causa">Causa</option><option value="mes">Mês</option><option value="conta">Conta</option><option value="ml">Resultado</option></select></div>
  <div id="an"></div></div>
 <div id="v3" style="display:none"></div>
 </main>
@@ -97,9 +97,9 @@ const RES={coverage_decision:'ML decidiu (Compra Garantida)',warehouse_decision:
  item_returned:'Produto devolvido',product_delivered:'Cliente recebeu e encerrou',payment_refunded:'Nós reembolsamos',
  prefered_to_keep_product:'Cliente ficou com o produto',timeout:'Encerrada por falta de resposta/tempo',user_risk:'A nosso favor (comprador de risco)',
  worked_out_with_seller:'Resolvido na conversa',opened_claim_by_mistake:'Cliente abriu por engano',seller_did_not_help:'Cliente diz que não ajudamos',
- item_changed:'Produto trocado',change_expired:'Prazo da troca venceu',return_expired:'Prazo da devolução venceu',other:'Outro'};
+ item_changed:'Produto trocado',cancelada:'Cliente cancelou o pedido',change_expired:'Prazo da troca venceu',return_expired:'Prazo da devolução venceu',other:'Outro'};
 const res=r=>RES[r]||r;
-const tom=r=>['no_bpp','user_risk','product_delivered','prefered_to_keep_product','opened_claim_by_mistake','worked_out_with_seller'].includes(r)?'bom':['payment_refunded','item_returned'].includes(r)?'ruim':'';
+const tom=r=>['no_bpp','user_risk','product_delivered','prefered_to_keep_product','opened_claim_by_mistake','worked_out_with_seller','cancelada'].includes(r)?'bom':['payment_refunded','item_returned'].includes(r)?'ruim':'';
 const hora=s=>new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
 const API=location.hostname.endsWith('github.io')?'https://reclamacoes-187-41-107-183.sslip.io':'';
 if(API)volta.style.display='';
@@ -118,7 +118,8 @@ let K='';
 function cartaoTopo(k){if(!k)return limpar();K=K==k?'':k;ir()}
 function periodoMuda(){const d=+periodo.value;de.value=d?new Date(Date.now()-d*864e5).toISOString().slice(0,10):'';ate.value='';ir()}
 function limpar(){K='';periodo.value='';F.forEach(k=>document.getElementById(k).value='');tipo.value='mediations';ir()}
-const venda=x=>`https://www.mercadolivre.com.br/vendas/${encodeURIComponent(x.pedido||x.resource_id)}/detalhe`;
+const site=x=>x.conta.startsWith('SH ')?'Shopee':x.conta.startsWith('TT ')?'TikTok':'ML';
+const venda=x=>{const n=encodeURIComponent(x.pedido||x.resource_id);return {Shopee:`https://seller.shopee.com.br/portal/sale?search=${n}`,TikTok:`https://seller-br.tiktok.com/order/detail?order_no=${n}&shop_region=BR`,ML:`https://www.mercadolivre.com.br/vendas/${n}/detalhe`}[site(x)]};
 function rolar(d){casos.scrollBy({left:d*500})}
 const num=n=>Number(n).toLocaleString('pt-BR'),reais=n=>'R$ '+num(Math.round(n));
 const MES=m=>['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+m.slice(5)-1]+'/'+m.slice(2,4);
@@ -144,14 +145,14 @@ async function ir(){
  if(ab==1){
   const l=await (await api('/api/lista?'+qs()+(K?'&k='+K:''))).json();
   const abertas=l.filter(x=>x.status=='opened'),fechadas=l.filter(x=>x.status!='opened');
-  const chave=x=>`onclick="abrir('${e(x.conta)}',${x.id})"`;
+  const chave=x=>`onclick="abrir('${e(x.conta)}','${x.id}')"`;
   const cartao=x=>{const nos=x.quem_age=='respondent',d=x.prazo?Math.floor((new Date(x.prazo)-Date.now())/864e5):null;
    const falta=d==null?'':d<0?'vencido':d==0?'vence hoje':d==1?'falta 1 dia':`faltam ${d} dias`;
    return `<article class="caso ${nos?'nos':''}" ${chave(x)}>
     <div class=topo><span class="conta ${e(x.conta_nome)}">${e(x.conta_nome)}</span><span class="pill ${nos?'ruim':''}">${nos?'Responder':'Aguardando cliente / ML'}</span></div>
     <h3>${e(x.titulo||'Produto sem identificação')}</h3><div class=sub>${x.sku?'SKU '+e(x.sku)+' · ':''}${brl(x.valor)} · aberta em ${dt(x.criada)}</div>
     <p>${e(x.motivo||'Motivo não informado')}</p>
-    <footer><div><small>${nos?'Responder até':'Prazo'}</small><strong>${x.prazo?hora(x.prazo):'sem prazo'}</strong></div><span class="pill ${d!=null&&d<=2?'ruim':''}">${falta}</span></footer><a class=ver target=_blank href="${venda(x)}" onclick="event.stopPropagation()">Ver no ML ↗</a></article>`};
+    <footer><div><small>${nos?'Responder até':'Prazo'}</small><strong>${x.prazo?hora(x.prazo):'sem prazo'}</strong></div><span class="pill ${d!=null&&d<=2?'ruim':''}">${falta}</span></footer><a class=ver target=_blank href="${venda(x)}" onclick="event.stopPropagation()">Ver no ${site(x)} ↗</a></article>`};
   const linha=x=>`<tr class=l ${chave(x)}><td><span class="conta ${e(x.conta_nome)}">${e(x.conta_nome)}</span><td class=num>${dt(x.criada)}
     <td class=prod><b>${e(x.titulo||'—')}</b><small>${e(x.sku||'')}</small><td>${e(x.motivo||'')}<td><span class="pill ${tom(x.resolucao)}">${e(res(x.resolucao)||'fechada')}</span>
     <td><b>${e(x.desfecho||x.auto||'—')}</b><small>${e([x.causa,x.responsavel].filter(Boolean).join(' · '))}</small></tr>`;
@@ -162,7 +163,7 @@ async function ir(){
   const cx=document.getElementById('casos');if(cx){cx.style.scrollBehavior='auto';cx.scrollLeft=pos;cx.style.scrollBehavior=''}
  }else{
   const l=await (await api('/api/analise?'+qs(1)+(K?'&k='+K:''))).json();const mx=Math.max(1,...l.map(x=>x.total));const p=document.getElementById('por').value;
-  const titulos={produto:'Produto',motivo:'Motivo',causa:'Causa',mes:'Mês',conta:'Conta',ml:'Resultado do ML'};
+  const titulos={produto:'Produto',motivo:'Motivo',causa:'Causa',mes:'Mês',conta:'Conta',ml:'Resultado'};
   an.innerHTML=`<div class=rolar><table><tr><th>${titulos[p]}<th>Reclamações<th>Abertas<th>Fechadas<th>Tratadas<th>Valor das vendas<th>Custo lançado</tr>`+l.map(x=>`<tr class=l ${p=='produto'&&x.chave!='(sem SKU)'?`onclick="sku.value='${e(x.chave)}';aba(1)"`:''}>
    <td class=prod><b>${e(p=='ml'?res(x.chave):p=='produto'?(x.titulo||x.chave):x.chave)}</b>${p=='produto'?`<small>${e(x.chave)}</small>`:''}<td><div class=medida><span class=b style="width:${x.total/mx*140}px"></span>${x.total}</div>
    <td>${x.abertas}<td>${x.fechadas}<td>${x.tratadas}<td class=num>${brl(x.valor)}<td class=num>${brl(x.custo)}</tr>`).join('')+'</table></div>';
@@ -176,15 +177,15 @@ async function abrir(conta,id){
  ficha.innerHTML=`<div class=cab><span class="conta ${e(c.conta_nome)}">${e(c.conta_nome)}</span><button class=sec onclick="fechar()">Fechar ✕</button></div>
  <h3>${e(c.titulo||'Produto sem identificação')}</h3><div class=sub>${c.sku?'SKU '+e(c.sku)+' · ':''}reclamação ${c.id}</div>
  <dl><dt>Motivo<dd>${e(c.motivo||'—')}${c.problema?'<br>'+e(c.problema):''}<dt>Situação<dd>${c.status=='opened'?(c.quem_age=='respondent'?'Aguardando nossa resposta':'Aguardando cliente / ML'):e(res(c.resolucao)||'fechada')}
- ${c.status=='opened'&&c.prazo?'<dt>Prazo<dd>'+hora(c.prazo):''}<dt>Venda<dd>${brl(c.valor)} · criada ${dt(c.criada)}<br><a target=_blank href="${venda(c)}">Abrir venda ${e(c.pedido||c.resource_id)} no ML ↗</a>
- <dt>Pelo ML<dd>${e(c.auto||'ainda em andamento')}</dl>
+ ${c.status=='opened'&&c.prazo?'<dt>Prazo<dd>'+hora(c.prazo):''}<dt>Venda<dd>${brl(c.valor)} · criada ${dt(c.criada)}<br><a target=_blank href="${venda(c)}">Abrir venda ${e(c.pedido||c.resource_id)} no ${site(c)} ↗</a>
+ <dt>Pelo ${site(c)}<dd>${e(c.auto||'ainda em andamento')}</dl>
  <section><h4>Nosso registro</h4><div class=duas><div><label>Responsável</label><input id="f_resp" value="${e(c.responsavel||'')}"></div><div><label>Custo do caso (R$)</label><input id="f_custo" type="number" step="0.01" value="${c.custo??''}"></div>
  <div><label>Causa real</label><select id="f_causa">${op(CAUSAS,c.causa)}</select></div><div><label>Desfecho</label><select id="f_des">${op(DESF,c.desfecho).replace('<option></option>','<option value="">'+(c.auto?'automático: '+c.auto:'')+'</option>')}</select></div></div>
- <button onclick="salvar('${e(conta)}',${id})">Salvar</button></section>
- <section><h4>Observações da equipe</h4><textarea id="n_t" rows=2 placeholder="anotação"></textarea><button class=sec onclick="nota('${e(conta)}',${id})">Adicionar</button>
+ <button onclick="salvar('${e(conta)}','${id}')">Salvar</button></section>
+ <section><h4>Observações da equipe</h4><textarea id="n_t" rows=2 placeholder="anotação"></textarea><button class=sec onclick="nota('${e(conta)}','${id}')">Adicionar</button>
  ${d.notas.map(n=>`<div class=msg><small>${e(n.quando)} ${e(n.autor)}</small>${e(n.texto)}</div>`).join('')}</section>
- <section><h4>Conversa no ML</h4>${d.msgs.map(m=>`<div class="msg ${m.quem=='Nós'?'n':''}"><small>${e(m.quem)} · ${e(m.quando)}</small>${e(m.texto)}</div>`).join('')||'<small>sem mensagens</small>'}
- ${para?`<label>Responder ${para}</label><textarea id="r_t" rows=3></textarea><button onclick="enviar('${e(conta)}',${id})">Enviar ${para}</button>`:c.status=='opened'?'<small>O ML não permite mandar mensagem nesta etapa.</small>':''}</section>`}
+ <section><h4>Conversa no ${site(c)}</h4>${site(c)!='ML'?`<small>Veja e responda pelo site da ${site(c)}.</small>`:d.msgs.map(m=>`<div class="msg ${m.quem=='Nós'?'n':''}"><small>${e(m.quem)} · ${e(m.quando)}</small>${e(m.texto)}</div>`).join('')||'<small>sem mensagens</small>'}
+ ${para?`<label>Responder ${para}</label><textarea id="r_t" rows=3></textarea><button onclick="enviar('${e(conta)}','${id}')">Enviar ${para}</button>`:c.status=='opened'&&site(c)=='ML'?'<small>O ML não permite mandar mensagem nesta etapa.</small>':''}</section>`}
 async function post(u,b){return api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})}
 async function salvar(conta,id){await post('/api/manual',{conta,id,responsavel:f_resp.value,causa:f_causa.value,desfecho:f_des.value,custo:f_custo.value});ir();abrir(conta,id)}
 async function nota(conta,id){if(!n_t.value.trim())return;await post('/api/nota',{conta,id,texto:n_t.value,autor:f_resp.value});abrir(conta,id)}
