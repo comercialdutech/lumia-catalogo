@@ -116,11 +116,7 @@
     <button class="nav-item active" data-tab="painel" onclick="tab('painel')"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>Painel</button>
     <button class="nav-item" data-tab="produtos" onclick="tab('produtos')"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Produtos</button>
     <button class="nav-item" data-tab="oportunidades" onclick="tab('oportunidades')"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Oportunidades</button>
-    <button class="nav-item" data-tab="catalogo" onclick="tab('catalogo')"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>Catálogo</button>
     <button class="nav-item" data-tab="fretes" onclick="tab('fretes')"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Fretes</button>
-    <button class="nav-item" data-tab="estoque" onclick="tab('estoque')"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>Estoque</button>
-    <button class="nav-item" data-tab="mercado" onclick="tab('mercado')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Mercado</button>
-    <button class="nav-item" data-tab="qualidade" onclick="tab('qualidade')"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.3 1.3-6.6L2.5 9.1l6.6-.8z"/></svg>Qualidade</button>
     <button class="nav-item" data-tab="checagem" onclick="tab('checagem')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>Checagem</button>
     <button class="nav-item" data-tab="ajuda" onclick="tab('ajuda')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Instruções</button>
     <button class="nav-item" data-tab="config" onclick="tab('config')"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Configurações</button>
@@ -333,46 +329,6 @@
   </section>
 
   <!-- CATÁLOGO -->
-  <section id="catalogo" class="hide">
-    <div class="card">
-      <h2>Anúncios de catálogo</h2>
-      <div class="sub">No catálogo, vários vendedores disputam a mesma página de produto e o ML mostra um vencedor.
-        Aqui você vê quem participa, a situação na disputa e o preço necessário para ganhar.
-        Os três botões numerados são os passos para assumir esse preço: <b>1</b> grava o preço como seu mínimo,
-        <b>2</b> tira o anúncio das campanhas e <b>3</b> recoloca por ele — o ML não troca o preço de quem já
-        está dentro da campanha, só saindo e voltando.
-        "Sair" pausa o anúncio de catálogo (reversível); "Participar" cria ou reativa.</div>
-      <div class="toolbar">
-        <button class="btn primary" onclick="scanCatalog()">Varrer catálogo</button>
-        <span id="catInfo" class="pill"><span class="dot"></span><span>—</span></span>
-        <label class="chk" title="Só os que dá para ganhar sem furar o preço mínimo já cadastrado.">
-          <input type="checkbox" id="catOnlyOk" onchange="renderCatRows()"> só interessantes</label>
-        <button id="catB1" class="btn primary" onclick="catPreco(this)" title="Grava o preço p/ ganhar como preço mínimo dos selecionados">1 · Salvar preço novo</button>
-        <button id="catB2" class="btn danger" onclick="catRemover(this)" title="Tira os selecionados de todas as campanhas reversíveis">2 · Remover das campanhas</button>
-        <button id="catB3" class="btn primary" onclick="catEnquadrar(this)" title="Recoloca os selecionados nas campanhas, pelo preço mínimo atual">3 · Enquadrar nas campanhas</button>
-        <div class="spacer"></div>
-        <input id="catSearch" class="search" style="flex:0 1 260px" placeholder="Buscar…" oninput="renderCatRows()">
-      </div>
-      <div id="catConsole" class="console" style="height:180px;margin-bottom:14px"><span class="l empty">O log da varredura aparece aqui quando você clicar em "Varrer catálogo".</span></div>
-      <div class="twrap" style="max-height:430px">
-        <table>
-          <thead><tr>
-            <th style="width:28px"><input type="checkbox" id="catAll" title="Selecionar elegíveis"
-              onchange="document.querySelectorAll('.catsel').forEach(c=>{c.checked=this.checked;catPick(c)})"></th>
-            <th class="sort" onclick="catSortBy('titulo')">Anúncio <span id="car-titulo"></span></th>
-            <th class="sort" style="text-align:right" onclick="catSortBy('preco')">Preço atual <span id="car-preco"></span></th>
-            <th class="sort" style="text-align:right" onclick="catSortBy('estoque')">Estoque <span id="car-estoque"></span></th>
-            <th class="sort" onclick="catSortBy('situacao')">Situação <span id="car-situacao"></span></th>
-            <th class="sort" style="text-align:right" onclick="catSortBy('preco_para_ganhar')">Preço p/ ganhar <span id="car-preco_para_ganhar"></span></th>
-            <th class="sort" style="text-align:right" onclick="catSortBy('minimo')">Seu mínimo <span id="car-minimo"></span></th>
-            <th class="sort" style="text-align:right" onclick="catSortBy('margem')">Margem <span id="car-margem"></span></th>
-            <th class="sort" onclick="catSortBy('participa')">Participa <span id="car-participa"></span></th><th></th>
-          </tr></thead>
-          <tbody id="catBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 
   <!-- FRETES -->
   <section id="fretes" class="hide">
@@ -404,92 +360,10 @@
   </section>
 
   <!-- MERCADO -->
-  <section id="mercado" class="hide">
-    <div class="card">
-      <h2>Análise de mercado / oportunidades</h2>
-      <div class="sub">Produtos <b>mais vendidos</b> nas categorias em que você já atua, cruzados com o seu
-        catálogo. Em <b>vermelho</b>: campeões que você <b>não vende</b> (lacuna para entrar). Em <b>laranja</b>:
-        você vende, mas acima do menor preço do mercado.
-        <br><span style="color:var(--muted)">A busca por termo do ML é bloqueada na API — esta análise usa o ranking
-        oficial de mais-vendidos por categoria, não uma varredura de concorrentes arbitrária.</span></div>
-      <div class="toolbar">
-        <button class="btn primary" onclick="scanMarket()">Analisar mercado</button>
-        <span id="mkInfo" class="pill"><span class="dot"></span><span>—</span></span>
-        <div class="spacer"></div>
-        <label class="hint" style="display:flex;align-items:center;gap:6px">
-          <input type="checkbox" id="mkOnlyGap" onchange="renderMkRows()"> só lacunas</label>
-        <input id="mkSearch" class="search" style="flex:0 1 240px" placeholder="Buscar…" oninput="renderMkRows()">
-      </div>
-      <div id="mkConsole" class="console" style="height:170px;margin-bottom:14px"><span class="l empty">O log da análise aparece aqui.</span></div>
-      <div class="twrap" style="max-height:440px">
-        <table>
-          <thead><tr>
-            <th>Produto campeão</th><th>Categoria</th><th style="text-align:right">Menor preço</th>
-            <th style="text-align:right">Você</th><th style="text-align:center">Vend.</th><th>Oportunidade</th><th></th>
-          </tr></thead>
-          <tbody id="mkBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 
   <!-- QUALIDADE -->
-  <section id="qualidade" class="hide">
-    <div class="card">
-      <h2>Qualidade dos anúncios</h2>
-      <div class="sub">Nota de saúde do anúncio e o que está faltando na ficha: atributos obrigatórios em
-        branco, poucas fotos, sem garantia. Ficha incompleta perde posição na busca e barra a entrada no catálogo.
-        Nota com <b>*</b> é estimada (o ML não devolveu a dele para esse anúncio).</div>
-      <div class="toolbar">
-        <button class="btn primary" onclick="scanHealth()">Verificar qualidade</button>
-        <span id="hlInfo" class="pill"><span class="dot"></span><span>—</span></span>
-        <div class="spacer"></div>
-        <label class="hint" style="display:flex;align-items:center;gap:6px">
-          <input type="checkbox" id="hlOnlyBad" onchange="renderHlRows()"> só com problema</label>
-        <input id="hlSearch" class="search" style="flex:0 1 240px" placeholder="Buscar…" oninput="renderHlRows()">
-      </div>
-      <div id="hlConsole" class="console" style="height:170px;margin-bottom:14px"><span class="l empty">O log da verificação aparece aqui.</span></div>
-      <div class="twrap" style="max-height:420px">
-        <table>
-          <thead><tr>
-            <th>Anúncio</th><th style="text-align:right">Nota</th>
-            <th style="text-align:right">Fotos</th><th>O que corrigir</th><th></th>
-          </tr></thead>
-          <tbody id="hlBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 
   <!-- ESTOQUE -->
-  <section id="estoque" class="hide">
-    <div class="card">
-      <h2>Estoque baixo em promoção</h2>
-      <div class="sub">Anúncios que estão <b>em campanha ativa</b> e com pouco estoque — o cenário que causa
-        venda sem estoque, cancelamento e queda de reputação (que por sua vez trava campanhas melhores).</div>
-      <div class="toolbar">
-        <button class="btn primary" onclick="scanStock()">Verificar estoque</button>
-        <span id="stkInfo" class="pill"><span class="dot"></span><span>—</span></span>
-        <button class="btn danger" onclick="stkLeaveSelected()">Remover selecionados das campanhas</button>
-        <div class="spacer"></div>
-        <input id="stkSearch" class="search" style="flex:0 1 240px" placeholder="Buscar…" oninput="renderStkRows()">
-      </div>
-      <div id="stkConsole" class="console" style="height:170px;margin-bottom:14px"><span class="l empty">O log da verificação aparece aqui.</span></div>
-      <div class="twrap" style="max-height:420px">
-        <table>
-          <thead><tr>
-            <th style="width:28px"><input type="checkbox" id="stkAll" title="Selecionar todos"
-              onchange="document.querySelectorAll('.stksel').forEach(c=>c.checked=this.checked)"></th>
-            <th>Anúncio</th><th style="text-align:right">Estoque</th>
-            <th style="text-align:right">Preço em promoção</th><th style="text-align:right">Preço cheio</th>
-            <th style="text-align:right">Vendidos</th>
-          </tr></thead>
-          <tbody id="stkBody"></tbody>
-        </table>
-      </div>
-      <div class="hint" style="margin-top:10px">O limite de alerta é 5 unidades. Ao remover, a lista é atualizada automaticamente no fim.</div>
-    </div>
-  </section>
 
   <!-- CHECAGEM -->
   <section id="checagem" class="hide">
@@ -573,21 +447,6 @@
       </ul>
     </div>
     <div class="card">
-      <h2>Aba Catálogo</h2>
-      <ul>
-        <li><b>Varrer catálogo</b> — identifica seus anúncios vinculados ao catálogo do ML e mostra: preço atual (o promocional, se houver campanha ativa, com o cheio riscado), situação na disputa (Ganhando ✓ / Perdendo / Dividindo o 1º / Sem disputa ativa) e o <b>preço p/ ganhar</b> calculado pelo próprio ML.</li>
-        <li><b>1 · Salvar preço novo</b> — grava o preço p/ ganhar dos <b>selecionados</b> como <b>preço mínimo</b> (substitui o anterior). Não mexe em campanha nenhuma.</li>
-        <li><b>2 · Remover das campanhas</b> — tira os selecionados de todas as campanhas reversíveis.</li>
-        <li><b>3 · Enquadrar nas campanhas</b> — recoloca os selecionados em cada campanha que couber no preço mínimo atual de cada anúncio.</li>
-        <li>A ordem 1 → 2 → 3 importa quando o preço mudou: o ML <b>não troca o preço</b> de um anúncio que já está dentro da campanha (o aceite volta "OK" e ignora o preço novo). <b>Sem o passo 2, o passo 3 não muda nada.</b></li>
-        <li><b>Participar / Sair</b> — cria (ou reativa) sua publicação de catálogo, ou a pausa. "Catálogo inativo" significa que o ML desativou aquela página de produto — não há como participar até o ML reativá-la.</li>
-        <li><b>Estoque</b> — unidades disponíveis no ML na hora da varredura. Amarelo com 5 ou menos, vermelho zerado: descontar o preço de um anúncio sem estoque só gera venda cancelada.</li>
-        <li><b>Seu mínimo / Margem</b> — o mínimo vem da aba Produtos; a margem é o preço p/ ganhar menos ele. Verde = dá para ganhar sem furar o mínimo. <b>só interessantes</b> deixa na tela só esses.</li>
-        <li>A seleção acompanha o anúncio, não a linha: sobrevive à busca, à ordenação e a uma nova varredura.</li>
-        <li>O preço p/ ganhar muda com a concorrência — <b>re-varra antes de decidir</b>.</li>
-      </ul>
-    </div>
-    <div class="card">
       <h2>Aba Checagem</h2>
       <ul>
         <li>Digite um código MLB (ou clique em "Checar" num produto da lista) para ver <b>todas as campanhas daquele anúncio</b>: preço cheio, faixa permitida, seu mínimo e o veredito — <b>ENTRARIA ✓</b> ou <b>ficaria de FORA</b> com o motivo.</li>
@@ -644,15 +503,17 @@ function trocaEmp(e) {
   loadState(); tab(localStorage.meliAba || "painel");
 }
 
+const ABAS=['painel','produtos','oportunidades','config','fretes','checagem','ajuda'];
 function tab(name){
+  // quem estava numa aba que saiu (catálogo/estoque/mercado/qualidade) tem o nome velho salvo no navegador
+  if(!ABAS.includes(name)) name='painel';
   localStorage.meliAba = name;
   document.querySelectorAll('.nav-item').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
-  const titles={painel:'Painel',produtos:'Produtos',oportunidades:'Oportunidades',config:'Configurações',catalogo:'Catálogo',fretes:'Frete x faixa de preço',estoque:'Estoque x promoções',mercado:'Análise de mercado',qualidade:'Qualidade dos anúncios',checagem:'Checagem de anúncio',ajuda:'Instruções de uso'};
+  const titles={painel:'Painel',produtos:'Produtos',oportunidades:'Oportunidades',config:'Configurações',fretes:'Frete x faixa de preço',checagem:'Checagem de anúncio',ajuda:'Instruções de uso'};
   $('pageTitle').textContent=(titles[name]||name)+' · '+NOME_EMP[EMP];
   $('login').classList.add('hide');
-  ['painel','produtos','oportunidades','config','catalogo','fretes','estoque','mercado','qualidade','checagem','ajuda'].forEach(s=>$(s).classList.toggle('hide',s!==name));
-  const carga={painel:loadPanel,catalogo:loadCatalog,fretes:loadFretes,estoque:loadStock,mercado:loadMarket,
-    qualidade:loadHealth,checagem:loadCheck,produtos:loadProducts,oportunidades:loadRebates}[name];
+  ABAS.forEach(s=>$(s).classList.toggle('hide',s!==name));
+  const carga={painel:loadPanel,fretes:loadFretes,checagem:loadCheck,produtos:loadProducts,oportunidades:loadRebates}[name];
   if(carga) carga().catch(e=>{ if(e.message!=='login') alert('Erro: '+e.message); });
 }
 
@@ -1006,35 +867,6 @@ async function saveProducts(){
 }
 function flash(id){const e=$(id);e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1600);}
 
-// ---- mercado ----
-let mkItens=[];
-async function scanMarket(){ if(await executar('mercado','mkConsole',{info:info('mkInfo')})) loadMarket(); }
-async function loadMarket(){
-  const d=await api('/relatorio',null,'&tipo=mercado');
-  mkItens=d.itens||[];
-  const gaps=mkItens.filter(o=>!o.eu_vendo).length;
-  info('mkInfo')(d.gerado_em ? (gaps+' lacunas de '+mkItens.length+' campeões ('+d.gerado_em+')') : 'clique em Analisar');
-  renderMkRows();
-}
-function renderMkRows(){
-  const q=($('mkSearch').value||'').toLowerCase(), soGap=$('mkOnlyGap').checked, b=$('mkBody'); b.innerHTML='';
-  for(const o of mkItens){
-    if(soGap && o.eu_vendo) continue;
-    if(q && !((o.produto||'').toLowerCase().includes(q)||(o.categoria||'').toLowerCase().includes(q))) continue;
-    const cor = !o.eu_vendo ? 'var(--danger)' : (o._ordem===1||o._ordem===2 ? 'var(--warn)' : 'var(--ok)');
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td class="titlecell" title="${esc(o.produto)}"><span class="mono">#${o.posicao}</span> ${esc((o.produto||'').slice(0,48))}</td>
-      <td style="color:var(--muted);font-size:12px">${esc((o.categoria||'').slice(0,22))}</td>
-      <td style="text-align:right"><b>${o.menor_preco!=null?'R$ '+Number(o.menor_preco).toFixed(2):'—'}</b></td>
-      <td style="text-align:right;color:var(--muted)">${o.meu_preco!=null?'R$ '+Number(o.meu_preco).toFixed(2):'—'}</td>
-      <td style="text-align:center;color:var(--muted)">${o.vendedores??'—'}</td>
-      <td style="color:${cor};font-size:12px;font-weight:700">${esc(o.oportunidade)}</td>
-      <td><a class="btn" target="_blank" href="https://www.mercadolivre.com.br/p/${o.catalog_product_id}">Ver no ML</a></td>`;
-    b.appendChild(tr);
-  }
-  if(!b.children.length) b.innerHTML='<tr><td colspan="7" style="color:var(--muted);padding:18px">'+(mkItens.length?'Nada com esse filtro.':'Clique em "Analisar mercado".')+'</td></tr>';
-}
-
 // ---- fretes ----
 let frItens=[];
 async function scanFretes(){ if(await executar('fretes','frConsole',{info:info('frInfo')})) loadFretes(); }
@@ -1063,174 +895,6 @@ function renderFrRows(){
     b.appendChild(tr);
   }
   if(!b.children.length) b.innerHTML='<tr><td colspan="8" style="color:var(--muted);padding:18px">'+(frItens.length?'Nada com esse filtro.':'Clique em "Varrer fretes".')+'</td></tr>';
-}
-
-// ---- qualidade ----
-let hlItens=[];
-async function scanHealth(){ if(await executar('qualidade','hlConsole',{info:info('hlInfo')})) loadHealth(); }
-async function loadHealth(){
-  const d=await api('/relatorio',null,'&tipo=qualidade');
-  hlItens=d.itens||[];
-  const ruins=hlItens.filter(o=>(o.problemas||[]).length).length;
-  info('hlInfo')(d.gerado_em ? (ruins+' a corrigir de '+hlItens.length+' ('+d.gerado_em+')') : 'clique em Verificar');
-  renderHlRows();
-}
-function renderHlRows(){
-  const q=($('hlSearch').value||'').toLowerCase(), soRuins=$('hlOnlyBad').checked, b=$('hlBody'); b.innerHTML='';
-  for(const o of hlItens){
-    const pr=o.problemas||[];
-    if(soRuins && !pr.length) continue;
-    if(q && !((o.titulo||'').toLowerCase().includes(q)||(o.sku||'').toLowerCase().includes(q)||o.item_id.toLowerCase().includes(q))) continue;
-    const cor = o.nota<0.6 ? 'var(--danger)' : (o.nota<0.85 ? 'var(--warn)' : 'var(--ok)');
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td class="titlecell" title="${esc(o.titulo||o.item_id)}"><span class="mono">${o.item_id}</span><br>${esc((o.titulo||'').slice(0,45))}</td>
-      <td style="text-align:right;color:${cor};font-weight:700;font-size:15px">${(o.nota*100).toFixed(0)}%${o.nota_estimada?'*':''}</td>
-      <td style="text-align:right;color:${o.fotos<6?'var(--warn)':'var(--muted)'}">${o.fotos}</td>
-      <td style="color:var(--muted);font-size:12px">${pr.length?esc(pr.join(' · ')):'—'}</td>
-      <td><a class="btn" target="_blank" href="https://www.mercadolivre.com.br/anuncios/${o.item_id}/modificar">Editar no ML</a></td>`;
-    b.appendChild(tr);
-  }
-  if(!b.children.length) b.innerHTML='<tr><td colspan="5" style="color:var(--muted);padding:18px">'+(hlItens.length?'Nada com esse filtro.':'Clique em "Verificar qualidade".')+'</td></tr>';
-}
-
-// ---- estoque ----
-let stkItens=[];
-async function scanStock(){ if(await executar('estoque','stkConsole',{info:info('stkInfo')})) loadStock(); }
-async function loadStock(){
-  const d=await api('/relatorio',null,'&tipo=estoque');
-  stkItens=d.itens||[];
-  info('stkInfo')(d.gerado_em ? (stkItens.length+' em alerta ('+d.gerado_em+')') : 'clique em Verificar');
-  renderStkRows();
-}
-function renderStkRows(){
-  const q=($('stkSearch').value||'').toLowerCase(), b=$('stkBody'); b.innerHTML='';
-  for(const o of stkItens){
-    if(q && !((o.titulo||'').toLowerCase().includes(q)||(o.sku||'').toLowerCase().includes(q)||o.item_id.toLowerCase().includes(q))) continue;
-    const cor = o.estoque<=1 ? 'var(--danger)' : (o.estoque<=3 ? 'var(--warn)' : 'var(--ink)');
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td><input type="checkbox" class="stksel" data-mlb="${o.item_id}"></td>
-      <td class="titlecell" title="${esc(o.titulo||o.item_id)}"><span class="mono">${o.item_id}</span><br>${esc((o.titulo||'').slice(0,45))}</td>
-      <td style="text-align:right;color:${cor};font-weight:700;font-size:15px">${o.estoque}</td>
-      <td style="text-align:right"><b>${o.preco_promo!=null?'R$ '+Number(o.preco_promo).toFixed(2):'—'}</b></td>
-      <td style="text-align:right;color:var(--muted)">${o.preco!=null?'R$ '+Number(o.preco).toFixed(2):'—'}</td>
-      <td style="text-align:right;color:var(--muted)">${o.vendidos??'—'}</td>`;
-    b.appendChild(tr);
-  }
-  $('stkAll').checked=false;
-  if(!b.children.length) b.innerHTML='<tr><td colspan="6" style="color:var(--muted);padding:18px">'+(stkItens.length?'Nada com essa busca.':'Nenhum alerta. Clique em "Verificar estoque".')+'</td></tr>';
-}
-async function stkLeaveSelected(){
-  const sel=[...document.querySelectorAll('.stksel:checked')].map(c=>c.dataset.mlb);
-  if(!sel.length){ alert('Nenhum produto selecionado.'); return; }
-  if(!confirm(`Remover ${sel.length} produto(s) das campanhas reversíveis?\n\nEles saem de DEAL, Campanha do vendedor, SMART e cupom em que estiverem ativos — o preço volta ao cheio e você para de vender barato sem estoque.\n\nCampanhas irreversíveis (Relâmpago/Oferta do dia) NÃO são afetadas.`)) return;
-  if(await executar('sair','stkConsole',{mlbs:sel})) scanStock();
-}
-
-// ---- catálogo ----
-let catItens=[], catSel=new Set();
-function catPick(c){ c.checked?catSel.add(c.dataset.id):catSel.delete(c.dataset.id); }
-function catSelected(){ return catItens.filter(o=>catSel.has(o.item_id)); }
-const CAT_SIT={winning:['Ganhando ✓','var(--accent-ink)'],sharing_first_place:['Dividindo o 1º','var(--warn)'],
-  losing:['Perdendo','var(--danger)'],competing:['Perdendo','var(--danger)'],not_listed:['Sem disputa ativa','var(--muted)']};
-async function scanCatalog(){ if(await executar('catalogo','catConsole',{info:info('catInfo')})) loadCatalog(); }
-async function loadCatalog(){
-  const [d,prods]=await Promise.all([api('/relatorio',null,'&tipo=catalogo'),api('/produtos')]);
-  const min={}; (prods||[]).forEach(p=>min[p.mlb]=p.cost);
-  catItens=d.itens||[];
-  catItens.forEach(o=>{ o.minimo=(min[o.item_id]==null?null:min[o.item_id]);
-    o.margem=(o.preco_para_ganhar!=null&&o.minimo!=null)?+(o.preco_para_ganhar-o.minimo).toFixed(2):null; });
-  info('catInfo')(d.gerado_em ? (catItens.length+' vinculados ('+d.gerado_em+')') : 'clique em Varrer');
-  renderCatRows();
-}
-let catSortKey='titulo', catSortDir=1;
-function catSortBy(k){ if(catSortKey===k) catSortDir=-catSortDir; else { catSortKey=k; catSortDir=1; } renderCatRows(); }
-function renderCatRows(){
-  const isStr={titulo:1,situacao:1};
-  catItens.sort((a,b)=>{
-    if(catSortKey==='participa') return ((a.participa?1:0)-(b.participa?1:0))*catSortDir;
-    if(isStr[catSortKey]){
-      const av=catSortKey==='titulo'?(a.titulo||a.item_id):(a[catSortKey]||'');
-      const bv=catSortKey==='titulo'?(b.titulo||b.item_id):(b[catSortKey]||'');
-      return String(av).localeCompare(String(bv),'pt-BR')*catSortDir;
-    }
-    const av=a[catSortKey], bv=b[catSortKey];
-    if(av==null && bv==null) return 0; if(av==null) return 1; if(bv==null) return -1;
-    return (av-bv)*catSortDir;
-  });
-  ['titulo','preco','estoque','situacao','preco_para_ganhar','minimo','margem','participa'].forEach(k=>{
-    $('car-'+k).textContent = k===catSortKey ? (catSortDir>0?'▲':'▼') : ''; });
-  const q=($('catSearch').value||'').toLowerCase(), soOk=$('catOnlyOk').checked, b=$('catBody'); b.innerHTML='';
-  catItens.forEach((o,i)=>{
-    if(q && !((o.titulo||'').toLowerCase().includes(q)||(o.sku||'').toLowerCase().includes(q)||o.item_id.toLowerCase().includes(q))) return;
-    if(soOk && !(o.margem!=null && o.margem>=0)) return;
-    const sit=CAT_SIT[o.situacao]||[o.situacao||'—','var(--muted)'];
-    const podeGanhar = o.participa && o.preco_para_ganhar!=null && o.situacao && o.situacao!=='winning' && o.situacao!=='not_listed';
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${podeGanhar?`<input type="checkbox" class="catsel" data-id="${o.item_id}" ${catSel.has(o.item_id)?'checked':''} onchange="catPick(this)">`:''}</td>
-      <td class="titlecell" title="${esc(o.titulo||o.item_id)}"><span class="mono">${o.item_id}</span><br>${esc((o.titulo||'').slice(0,45))}</td>
-      <td style="text-align:right">${o.preco!=null?'R$ '+Number(o.preco).toFixed(2):'—'}${o.preco_cheio!=null?
-        '<br><small style="color:var(--muted)"><s>R$ '+Number(o.preco_cheio).toFixed(2)+'</s> em promoção</small>':''}</td>
-      <td style="text-align:right;color:${o.estoque==null?'var(--muted)':(o.estoque<=0?'var(--danger)':(o.estoque<=5?'var(--warn)':'inherit'))}"
-        title="Unidades disponíveis no ML na hora da varredura">${o.estoque!=null?o.estoque:'—'}</td>
-      <td style="color:${sit[1]};font-weight:700">${sit[0]}</td>
-      <td style="text-align:right">${o.preco_para_ganhar!=null?'<b>R$ '+Number(o.preco_para_ganhar).toFixed(2)+'</b>':'—'}</td>
-      <td style="text-align:right">${o.minimo!=null?'R$ '+Number(o.minimo).toFixed(2):'<span style="color:var(--warn)">sem mínimo</span>'}</td>
-      <td style="text-align:right;color:${o.margem==null?'var(--muted)':(o.margem>=0?'var(--accent-ink)':'var(--danger)')}">${o.margem!=null?(o.margem>=0?'+':'-')+'R$ '+Math.abs(o.margem).toFixed(2):'—'}</td>
-      <td>${o.participa?'sim':'não'}</td>
-      <td style="white-space:nowrap">${o.participa
-        ? `<button class="btn danger" onclick="catAction(this,${i},'sair')">Sair</button>`
-        : (o.produto_ativo===false
-          ? `<span style="color:var(--muted);font-size:12px" title="O ML desativou esta página de catálogo; não é possível participar.">catálogo inativo</span>`
-          : `<button class="btn primary" onclick="catAction(this,${i},'participar')">Participar</button>`)}</td>`;
-    b.appendChild(tr);
-  });
-  $('catAll').checked=false;
-  if(!b.children.length) b.innerHTML='<tr><td colspan="10" style="color:var(--muted);padding:18px">'+(catItens.length?'Nada com essa busca.':'Nenhum resultado ainda. Clique em "Varrer catálogo".')+'</td></tr>';
-}
-// Aba Catálogo: 3 passos em 3 botões. O ML não troca o preço de um anúncio que já está na campanha
-// (o POST volta 201 e ignora o preço novo): sem o 2 (sair), o 3 (enquadrar) não muda nada.
-async function catPreco(btn){
-  const sel=catSelected();
-  if(!sel.length){ alert('Nenhum produto selecionado.'); return; }
-  if(sel.some(o=>o.preco_para_ganhar==null)){ alert('Tem selecionado sem preço p/ ganhar. Rode a varredura de novo.'); return; }
-  const desce=sel.filter(o=>o.minimo!=null&&o.preco_para_ganhar<o.minimo).length;
-  const sobe =sel.filter(o=>o.minimo!=null&&o.preco_para_ganhar>o.minimo).length;
-  if(!confirm(`Gravar o preço p/ ganhar como PREÇO MÍNIMO de ${sel.length} produto(s)?\n\n${desce} abaixam o mínimo atual e ${sobe} sobem.\n\nO mínimo anterior é substituído e não dá para desfazer daqui.`)) return;
-  const lab=btn.textContent; btn.disabled=true; btn.textContent='salvando…';
-  let r;
-  try{ r=await api('/produtos',{products:sel.map(o=>({mlb:o.item_id,cost:o.preco_para_ganhar}))}); }
-  catch(e){ r={ok:false,error:e.message}; }
-  btn.disabled=false; btn.textContent=lab;
-  if(!r.ok){ alert(r.error||'Erro ao gravar o preço mínimo.'); return; }
-  appendLogLines(caixa('catConsole'),[`OK   ${r.changed} preço(s) mínimo(s) gravado(s) no cadastro.`]);
-  sel.forEach(o=>{ o.minimo=o.preco_para_ganhar; o.margem=0; });
-  renderCatRows();
-}
-async function catMotor(btn,rotulo,tipo,texto){
-  const sel=catSelected();
-  if(!sel.length){ alert('Nenhum produto selecionado.'); return; }
-  if(!confirm(texto(sel))) return;
-  const lab=btn.textContent; btn.disabled=true; btn.textContent=rotulo;
-  await executar(tipo,'catConsole',{mlbs:sel.map(o=>o.item_id)});
-  btn.disabled=false; btn.textContent=lab;
-  loadCatalog();
-}
-const catRemover = btn => catMotor(btn,'removendo…','sair', sel =>
-  `Remover ${sel.length} anúncio(s) de TODAS as campanhas reversíveis?\n\nÉ o passo necessário antes de enquadrar com um preço novo: o ML não troca o preço de quem já está dentro da campanha.`);
-const catEnquadrar = btn => catMotor(btn,'enquadrando…','rodar', sel =>
-  `Enquadrar ${sel.length} anúncio(s) nas campanhas?\n\nEntra em cada campanha que couber no preço mínimo atual do anúncio. Se o preço mudou e você não removeu antes (passo 2), o ML ignora o preço novo.`);
-async function catAction(btn,i,acao){
-  const o=catItens[i], alvo=o.catalogo?o.item_id:(o.gemeo||'');
-  const msg = acao==='sair'
-    ? `Sair do catálogo?\n\n${o.item_id} — ${o.titulo}\n\nO anúncio de catálogo (${alvo}) será PAUSADO. Você pode voltar a participar depois.`
-    : `Participar do catálogo?\n\n${o.item_id} — ${o.titulo}\n\nSeu anúncio passa a disputar a página do produto no catálogo.`;
-  if(!confirm(msg)) return;
-  btn.disabled=true; btn.textContent='...';
-  let r;
-  try{ r=await api('/catalogo-acao',{mlb:o.item_id,acao,alvo,cpid:o.catalog_product_id||''}); }
-  catch(e){ r={ok:false,error:e.message}; }
-  if(r.ok){ btn.textContent=acao==='sair'?'Saiu ✓':'Participando ✓'; }
-  else { btn.disabled=false; btn.textContent=acao==='sair'?'Sair':'Participar'; alert('Erro: '+(r.error||'desconhecido')); }
 }
 
 // ---- checagem ----
