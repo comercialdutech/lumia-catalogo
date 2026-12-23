@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>TikTok Ads — autorização</title>
+<style>body{font-family:Inter,Arial,sans-serif;background:#141414;color:#F7F5EE;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}
+.c{max-width:640px;padding:32px}h1{font-size:28px;margin:0 0 12px}p{color:#C9C4B6;line-height:1.5}
+code{display:block;background:#1F1E1B;border:2px solid #FFD100;padding:16px;font-size:18px;word-break:break-all;margin:16px 0;color:#F7F5EE}
+button{background:#FFD100;color:#141414;border:0;padding:12px 20px;font-size:16px;font-weight:600;cursor:pointer}</style></head>
+<body><div class="c" id="c"></div>
+<script>
+// Página de retorno da autorização da API de anúncios do TikTok (23/12/2026). Só mostra o código na tela: não envia nada.
+const q = new URLSearchParams(location.search), cod = q.get("auth_code") || q.get("code"), loja = q.get("state") || "";
+const c = document.getElementById("c");
+if (!cod) c.innerHTML = "<h1>Nenhum código recebido</h1><p>Abra de novo o link de autorização do TikTok Ads.</p>";
+else {
+  c.innerHTML = `<h1>Autorização recebida ${loja ? "(" + loja.replace(/[^\w-]/g, "") + ")" : ""}</h1><p>Copie o código abaixo e mande para o Claude. Ele vale por pouco tempo (cerca de 1 hora).</p><code id="k"></code><button id="b">Copiar código</button>`;
+  document.getElementById("k").textContent = cod;
+  document.getElementById("b").onclick = () => navigator.clipboard.writeText(cod).then(() => document.getElementById("b").textContent = "Copiado ✓");
+}
+</script></body></html>
