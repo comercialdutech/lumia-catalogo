@@ -144,10 +144,10 @@ async function carregar(){
   tela.innerHTML = `
     <div class="alerta"><b>Nota autorizada não se desfaz.</b> Só pedidos da loja: venda de Mercado Livre, Shopee ou TikTok não é faturada (aparece no resultado).</div>
     <div class="cx destaque">
-      <label style="margin-top:0"><b>Com 50% de desconto</b> · números dos pedidos na Olist LUMIA (um por linha, ou separados por vírgula/espaço)</label>
+      <label style="margin-top:0"><b>Opção 1 – Pedidos com condição comercial</b><br>Números dos pedidos que possuem condição comercial diferenciada.</label>
       <textarea id="lista" oninput="contar()" placeholder="ex.: 1702&#10;1705" ${ocupado ? "disabled" : ""}>${esc(rascunho)}</textarea>
       <div class="conta" id="conta"></div>
-      <label><b>Nota inteira</b> · sem o desconto de 50% (fica só o desconto que já estiver no pedido)</label>
+      <label><b>Opção 2 – Pedidos sem condição adicional</b><br>Pedidos faturados mantendo as condições e descontos já registrados.</label>
       <textarea id="inteira" oninput="contar()" style="min-height:70px" placeholder="ex.: 1710" ${ocupado ? "disabled" : ""}>${esc(rascunho2)}</textarea>
       <div class="conta" id="conta2"></div>
       ${ocupado ? `<button class="ativo" disabled><span class="gira"></span>${s.estado === "pedido" ? "Na fila…" : "Faturando… aguarde"}</button>`
@@ -166,7 +166,7 @@ async function pedir(){
   if (!ns.length && !ni.length) return alert("Cole os números dos pedidos.");
   const dois = ns.filter(n => ni.includes(n));
   if (dois.length) return alert(`Pedido nos dois campos: ${dois.join(", ")}`);
-  if (!confirm(`Gerar e AUTORIZAR a NF-e destes pedidos da LUMIA?\n\n${ns.length ? `Com 50% de desconto: ${ns.join(", ")}\n` : ""}${ni.length ? `Nota inteira: ${ni.join(", ")}\n` : ""}\nNota autorizada não se desfaz.`)) return;
+  if (!confirm(`Gerar e AUTORIZAR a NF-e destes pedidos da LUMIA?\n\n${ns.length ? `Opção 1 (condição comercial): ${ns.join(", ")}\n` : ""}${ni.length ? `Opção 2 (sem condição adicional): ${ni.join(", ")}\n` : ""}\nNota autorizada não se desfaz.`)) return;
   document.querySelectorAll("#tela button").forEach(b => b.disabled = true);
   const j = await api("/pedir", {texto: ns.join(" "), inteira: ni.join(" ")});
   if (!j) return;
