@@ -279,11 +279,13 @@ function desenharRec() {
     <p class="mini">PagBank: dinheiro no saldo da conta PagBank, lido do extrato financeiro (chega no dia seguinte). Cielo: depósitos lidos do extrato do BB da Lumia a cada 3 horas; o que ela deveria pagar, venda a venda, entra com o relatório da Cielo.</p>`;
   ligarAbas();
   $("rver").onclick = () => { recDe = $("rde").value || recDe; recAte = $("rate").value || recAte; carregarRec(); };
-  if ($("lerbb")) $("lerbb").onclick = async () => {
-    $("lerbb").disabled = true; $("lerbb").textContent = "lendo o extrato...";
+  if ($("lerbb")) $("lerbb").onclick = async () => {   // 29/12: quem le o BB e o servidor (o BB barra a Cloudflare)
+    $("lerbb").disabled = true; $("lerbb").textContent = "pedindo ao servidor...";
     const [st, r] = await api("concilia=coletar_bb", {});
-    if (st !== 200) alert(r.erro || "não consegui ler o BB");
-    carregarRec();
+    if (st !== 200) { alert(r.erro || "não consegui pedir a leitura do BB"); return carregarRec(); }
+    if (!r.servidor) return carregarRec();
+    $("lerbb").textContent = "o servidor está lendo o BB · atualizo em 1 min e meio";
+    setTimeout(carregarRec, 90000);
   };
   $("frec").onclick = e => { const f = e.target.dataset.f; if (f) { filtroRec = f; desenharRec(); } };
 }
@@ -370,11 +372,13 @@ function desenharPix() {
   ligarAbas();
   $("pver").onclick = () => { pixDe = $("pde").value || pixDe; pixAte = $("pate").value || pixAte; carregarPix(); };
   $("fpix").onclick = e => { const f = e.target.dataset.f; if (f) { filtroPix = f; desenharPix(); } };
-  if ($("plerbb")) $("plerbb").onclick = async () => {
-    $("plerbb").disabled = true; $("plerbb").textContent = "lendo o extrato...";
+  if ($("plerbb")) $("plerbb").onclick = async () => {   // 29/12: quem le o BB e o servidor (o BB barra a Cloudflare)
+    $("plerbb").disabled = true; $("plerbb").textContent = "pedindo ao servidor...";
     const [st, r] = await api("concilia=coletar_bb", {});
-    if (st !== 200) alert(r.erro || "não consegui ler o BB");
-    carregarPix();
+    if (st !== 200) { alert(r.erro || "não consegui pedir a leitura do BB"); return carregarPix(); }
+    if (!r.servidor) return carregarPix();
+    $("plerbb").textContent = "o servidor está lendo o BB · atualizo em 1 min e meio";
+    setTimeout(carregarPix, 90000);
   };
   tela.onclick = async e => {
     const b = e.target.closest("button"); if (!b) return;
